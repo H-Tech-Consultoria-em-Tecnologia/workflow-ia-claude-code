@@ -144,7 +144,8 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 - A quebra de propósito testa até seis linhas de um arquivo. Ela mostra teste fraco, mas não prova que o teste é completo.
 - O revisor também é uma IA. Ele erra e deixa passar.
 - As verificações acham sinais. Zero achado não prova que está bom.
-- Não foi testado no Codex, no Cursor nem em outras ferramentas.
+- Foi testado só no Linux. Não foi testado no Mac, no Windows, no Codex nem no Cursor.
+- É uma versão nova. Os testes são automáticos e em sessões nossas; ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
 
 ## Quanto pesa
 
