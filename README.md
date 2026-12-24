@@ -20,7 +20,7 @@ Você precisa do Claude Code, do git e do Node 20 ou mais novo.
 2. Abra um projeto seu e escreva `/workflow-ia:fazer` com o que você quer, nas suas palavras.
 3. Não sabe por onde começar? Rode `/workflow-ia:raio-x`. Ele olha o projeto sem usar a rede.
 
-São só esses dois comandos. O resto o fluxo chama sozinho.
+Há um terceiro, `/workflow-ia:auditar`, para ver o que foi feito. O resto o fluxo chama sozinho.
 
 ## O que acontece depois do seu pedido
 
@@ -54,43 +54,92 @@ São só esses dois comandos. O resto o fluxo chama sozinho.
 - **O carimbo vence.** Mudou o código, a prova anterior deixa de valer.
 - **Quem escreveu não revisa.** Um agente separado lê a mudança sem ter visto a conversa.
 - **Quem assina entende.** Antes do aceite, a pessoa explica com as palavras dela o que muda, o pior caso e como voltar. Num [estudo da Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills) com 52 programadores, quem usou IA acertou em média 50% das perguntas sobre a biblioteca que tinha acabado de usar; quem não usou, 67%.
-- **Ele aprende com o seu projeto.** Erro que a IA repete vira teste ou regra, e a guarda passa a cobrar.
+- **Produção tem dono.** Publicar, mudar servidor ou mandar dado para fora espera uma frase sua.
+- **Tudo deixa rastro.** O que a IA fez, o que foi barrado e quem decidiu ficam numa trilha que acusa alteração.
+- **Ele aprende com o seu projeto.** Erro que a IA repete vira teste, regra ou skill provada.
 
 ## Aconteceu no nosso exemplo
 
 A pasta [exemplo](exemplo/frentes/encomendas.md) soma as encomendas de uma padaria inventada. A primeira versão tinha três testes verdes. O revisor devolveu: o mesmo pedido, anotado uma vez como `1` e outra como `"1"`, contava em dobro, e pedido sem número sumia do total sem aviso. O código que está lá hoje é o corrigido.
 
+## O que só uma pessoa faz
+
+Pergunta com botão de "sim" cansa. A Anthropic mediu que as pessoas aceitam [93% dos pedidos de permissão](https://www.anthropic.com/engineering/claude-code-auto-mode) do Claude Code. Por isso, aqui a decisão importante é uma frase que você digita, e que a guarda não deixa a IA escrever.
+
+| Decisão | Você digita |
+|---|---|
+| Aceitar o trabalho | `aceito encomendas como Ana` |
+| Liberar produção | `libero K7QX2 como Ana` |
+| Usar uma trilha menor que o risco | `decido trilha encomendas como Ana: só muda o texto` |
+| Seguir com a revisão devolvida | `decido revisão encomendas como Ana: motivo` |
+| Aprovar uma skill | `aprovo skill conta como Ana` |
+
+A liberação vale uma vez, para aquele pedido exato, por 10 minutos. O aceite fica preso ao código que você aceitou.
+
 ## As guardas
 
-Elas ficam ligadas desde a instalação e julgam o pedido da IA antes de ele rodar.
+Elas ficam ligadas desde a instalação e julgam o pedido da IA antes de ele rodar. Se a guarda quebra, o pedido não roda.
 
 | A IA tenta | A guarda |
 |---|---|
 | Juntar ou aprovar a PR | Barra |
-| Levar segredo no commit | Barra |
+| Ler, mostrar ou levar segredo no commit | Barra |
 | Forçar push ou apagar a pasta pessoal | Barra |
-| Mandar direto para a branch principal | Pergunta |
+| Escrever o aceite, o carimbo ou a trilha | Barra |
+| Usar uma skill que mudou depois de aprovada | Barra |
+| Publicar, mudar servidor, nuvem ou banco remoto | Espera a sua frase |
+| Mandar dado para fora, ou baixar e rodar código | Espera a sua frase |
+| Enviar direto para a branch principal | Espera a sua frase |
+| Mudar a configuração das guardas | Espera a sua frase |
+| Apagar ou publicar por um conector (MCP) | Espera a sua frase |
 | Instalar um pacote que o projeto não tinha | Pergunta |
-| Pular as conferências, descartar alteração ou apagar tabela | Pergunta |
+| Pular conferência, descartar alteração ou apagar tabela local | Pergunta |
 | Desligar um teste ou tirar uma conferência dele | Pergunta |
-| Assinar o aceite no lugar da pessoa | Pergunta |
 
 As suas regras entram no arquivo `.workflow-ia.json`, na raiz do projeto:
 
 ```json
 {
-  "merge": "perguntar",
+  "merge": "liberar",
+  "hostsDeTeste": ["teste.minhaempresa.com"],
+  "seguros": ["^kubectl --context kind-"],
   "regras": [
     { "comando": "prisma db push", "acao": "barrar", "motivo": "Aqui o banco só muda por migração." },
-    { "arquivo": "gerado/", "acao": "perguntar", "motivo": "Arquivo gerado: mude a origem." }
+    { "arquivo": "^gerado/", "acao": "perguntar", "motivo": "Arquivo gerado: mude a origem." }
   ]
 }
 ```
 
+`acao` é `barrar`, `liberar` ou `perguntar`. Sem `"merge": "liberar"`, juntar a PR fica sempre barrado.
+
+## Rastro do que foi feito
+
+Rode `/workflow-ia:auditar`. Ele mostra o que a IA fez, o que foi barrado, quem liberou, quem aceitou e o que mudou sem aprovação.
+
+- Cada registro leva a marca do anterior. Se alguém muda ou apaga um no meio, a conta não fecha.
+- Senha e chave conhecidas são escondidas antes de gravar.
+- A trilha fica em `.workflow-ia/trilha.jsonl`, nesta máquina, fora do commit. O aceite vai no commit, dentro da ficha.
+- Projeto que não usa o fluxo não ganha trilha.
+
+## Skills que não mudam sozinhas
+
+Um [estudo com 42 mil skills públicas](https://arxiv.org/abs/2601.10338) achou ao menos uma falha de segurança em 26% delas. Aqui, uma skill do seu projeto só é aprovada depois de passar por quatro portas:
+
+1. Nasce de um erro real, contado no arquivo de casos.
+2. Passa por uma conferência que procura segredo, texto invisível, comentário escondido e código baixado.
+3. Acerta todos os casos, em agentes que não viram a conversa.
+4. Recebe a sua aprovação por frase.
+
+Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, agentes e conectores do projeto também são vigiados: a mudança é avisada na abertura da conversa.
+
 ## O que ele não faz
 
-- As guardas valem para o que a IA pede ao Claude Code. Elas não cobrem o seu terminal, e um script chamado por outro nome pode passar.
-- A guarda de teste e a de aceite olham as ferramentas de edição. Mudança feita por comando de shell não passa por elas.
+- **As guardas reduzem erro; não são garantia.** Elas leem o texto do comando. Um programa com nome inocente, que publica por dentro, passa. A proteção de verdade é a IA não ter a chave de produção: separe a chave, o ambiente e a cópia do banco.
+- Elas valem para o que a IA pede ao Claude Code, com o plugin ligado. Não cobrem o seu terminal.
+- A guarda de teste olha as ferramentas de edição. Teste mudado por comando de shell não passa por ela.
+- A frase registra o nome que foi digitado. Ela não prova quem estava no teclado.
+- A trilha acusa mudança no meio. Quem tem acesso à máquina pode refazer o arquivo inteiro; o aceite no commit ajuda a perceber.
+- O placar dos casos de uma skill é contado pela IA. Leia os casos antes de aprovar.
 - A trilha é sugerida por palavras e caminhos. Risco escrito de outro jeito pode escapar; por isso a pessoa confirma.
 - A quebra de propósito testa até seis linhas de um arquivo. Ela mostra teste fraco, mas não prova que o teste é completo.
 - O revisor também é uma IA. Ele erra e deixa passar.
@@ -99,7 +148,7 @@ As suas regras entram no arquivo `.workflow-ia.json`, na raiz do projeto:
 
 ## Quanto pesa
 
-As descrições que entram em toda conversa somam cerca de 1013 tokens. Uma skill inteira tem, em média, 368 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
+As descrições que entram em toda conversa somam cerca de 1149 tokens. Uma skill inteira tem, em média, 388 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
 
 ## Perguntas comuns
 

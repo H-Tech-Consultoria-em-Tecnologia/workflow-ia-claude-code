@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 // Guarda: lê o pedido da IA antes de ele rodar e decide entre deixar, perguntar e barrar.
-// Copyright 2026 H.Tech. Apache-2.0. Falha interna não trava o trabalho: avisa e deixa passar.
+// Copyright 2026 H.Tech. Apache-2.0. Se a própria guarda falhar, o comando não roda (onFailure: block).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { marca, pareceFrase, passar } from '../scripts/portao.mjs';
+import { conectorSensivel, tocaProducao } from '../scripts/producao.mjs';
 import { acharSegredos, arquivoDeSegredo } from '../scripts/segredos.mjs';
+import { drift } from '../scripts/skills.mjs';
+import { acharRaiz, participa, registrar } from '../scripts/trilha.mjs';
 
 /** Separa uma linha de shell em comandos, respeitando aspas. Texto entre aspas nunca vira comando. */
 export function separar(linha) {
-  const cmds = [];
+  const cmds = [], dentro = [];
   let atual = [], pal = '', tem = false, aspas = null;
   const fechaPal = () => { if (tem) atual.push(pal); pal = ''; tem = false; };
   const fechaCmd = () => { fechaPal(); if (atual.length) cmds.push(atual); atual = []; };
@@ -18,25 +22,33 @@ export function separar(linha) {
     const c = linha[i];
     if (aspas) {
       if (c === aspas) aspas = null;
+      else if (aspas === '"' && (c === '`' || (c === '$' && linha[i + 1] === '('))) { // isto roda, mesmo entre aspas
+        const ini = i + (c === '`' ? 1 : 2); let n = 1, k = ini;
+        for (; k < linha.length && n; k++) { if (c === '`') { if (linha[k] === '`') n = 0; } else if (linha[k] === '(') n++; else if (linha[k] === ')') n--; }
+        dentro.push(...separar(linha.slice(ini, k - 1))); pal += '$(...)'; i = k - 1;
+      }
       else if (c === '\\' && aspas === '"' && /["\\$`]/.test(linha[i + 1] || '')) pal += linha[++i];
       else pal += c;
     } else if (c === '"' || c === "'") { aspas = c; tem = true; }
     else if (c === '\\') { if (linha[i + 1] === '\n') i++; else { pal += linha[++i] ?? ''; tem = true; } }
-    else if (/[;&|\n()]/.test(c)) fechaCmd();
+    else if (/[;&|\n()`]/.test(c)) fechaCmd();
     else if (/\s/.test(c)) fechaPal();
     else { pal += c; tem = true; }
   }
   fechaCmd();
-  return cmds.flatMap((c) => {
+  return [...dentro, ...cmds.flatMap((c) => {
     let p = c;
-    while (p.length && (/^[A-Za-z_]\w*=/.test(p[0]) || ['sudo', 'env', 'command', 'time', 'nohup'].includes(p[0]))) p = p.slice(1);
+    while (p.length && (/^[A-Za-z_]\w*=/.test(p[0]) || ['sudo', 'env', 'command', 'time', 'nohup', 'nice', 'exec', 'xargs', 'then', 'do', 'else', 'if', '!', '{'].includes(p[0]) || p[0] === 'timeout')) p = p.slice(p[0] === 'timeout' ? 2 : 1);
+    if (p[0] === 'eval') return separar(p.slice(1).join(' '));
+    if (p[0] === 'find') { const i = p.findIndex((x) => /^-(exec|execdir|ok)$/.test(x)); if (i > 0) return [p, ...separar(p.slice(i + 1).filter((x) => x !== ';' && x !== '+').join(' '))]; }
     if (/^(ba|z|da)?sh$/.test(p[0] || '')) { const i = p.findIndex((x) => /^-[a-z]*c$/.test(x)); if (i > 0 && p[i + 1]) return separar(p[i + 1]); }
     return p.length ? [p] : [];
-  });
+  })];
 }
 
 const barrar = (motivo) => ({ decisao: 'deny', motivo });
 const perguntar = (motivo) => ({ decisao: 'ask', motivo });
+const portao = (motivo) => ({ decisao: 'portao', motivo });
 const curta = (args, letra) => args.some((a) => /^-[A-Za-z]+$/.test(a) && a.includes(letra));
 
 function semGlobais(p) { // git -C pasta commit => commit
@@ -64,16 +76,52 @@ export function pacotesNovos(p) {
 export function regrasDoProjeto(regras, onde, texto) {
   for (const r of Array.isArray(regras) ? regras : []) {
     if (!r?.[onde]) continue;
-    try { if (new RegExp(r[onde], 'i').test(texto)) return (r.acao === 'barrar' ? barrar : perguntar)(`${r.motivo || 'Regra deste projeto.'} (regra do projeto)`); } catch { /* expressão inválida não trava o trabalho */ }
+    try { if (new RegExp(r[onde], 'i').test(texto)) return ({ barrar, liberar: portao }[r.acao] || perguntar)(`${r.motivo || 'Regra deste projeto.'} (regra do projeto)`); } catch { /* expressão inválida não trava o trabalho */ }
   }
   return null;
 }
 
-export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge = 'barrar', regras = [], conhecidos = '' } = {}) {
+const escreveArquivo = (linha) => (p) => /(^|[^0-9&])>{1,2}\s*["']?[^&\s]*(\.workflow-ia|frentes(?![\w-])|\.claude\/settings)/.test(linha)
+  || /^(tee|rm|mv|cp|truncate|dd|install|ln|chmod|patch|unlink|shred|rsync)$/.test(p[0]) && (p.some((x) => /\.workflow-ia|frentes(?![\w-])|\.claude\/settings/.test(x)) || /\bcd\s+\S*(\.workflow-ia|frentes)/.test(linha))
+  || (p[0] === 'git' && /^(checkout|restore|apply|stash|rm|mv)$/.test(semGlobais(p)[0]) && p.some((x) => /\.workflow-ia|frentes(?![\w-])/.test(x)))
+  || (p[0] === 'find' && p.some((x) => /^-(delete|exec|execdir|ok)$/.test(x)))
+  || (/^(sed|perl|ruby)$/.test(p[0]) && p.some((x) => /^-[a-zA-Z]*i/.test(x)))
+  || (/^(node|python3?|deno|bun|perl|ruby)$/.test(p[0]) && p.some((x) => /^(-e|-c|-p|--eval|eval|-)$/.test(x)));
+
+/** O que um script, um atalho do package.json ou um alvo do Makefile roda de verdade. */
+function porDentro(p, lerNovo) {
+  const limpar = (t) => t.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+  if (/^(npm|pnpm|yarn|bun)$/.test(p[0])) {
+    let s = {}; try { s = JSON.parse(lerNovo('package.json') || '{}').scripts || {}; } catch { /* package.json inválido */ }
+    const n = p.slice(1).find((x) => !x.startsWith('-') && !/^(run|run-script)$/.test(x));
+    return n && typeof s[n] === 'string' ? [s[`pre${n}`], s[n], s[`post${n}`]].filter(Boolean) : [];
+  }
+  if (p[0] === 'make') {
+    const m = lerNovo('Makefile'), alvos = p.slice(1).filter((x) => /^[\w.-]+$/.test(x) && !x.startsWith('-'));
+    return alvos.flatMap((a) => { const b = m.match(new RegExp(`^${a.replace(/\./g, '\\.')}[ \\t]*:[^\\n]*\\n((?:\\t[^\\n]*\\n?)*)`, 'm')); return b ? [b[1].replace(/^\t[@-]*/gm, '')] : []; });
+  }
+  const f = /^((ba|z|da)?sh|source|\.)$/.test(p[0]) ? p.slice(1).find((x) => !x.startsWith('-')) : /^(\.{1,2}\/|\/).*|\.sh$/.test(p[0]) ? p[0] : null;
+  const t = f ? lerNovo(f) : '';
+  return t && (/\.(sh|bash|zsh)$/.test(f) || /^#!.*\b(ba|z|da)?sh\b/.test(t)) ? [limpar(t)] : [];
+}
+
+export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge = 'barrar', regras = [], conhecidos = '', hostsDeTeste = [], seguros = [], fundo = 0 } = {}) {
   const cmds = separar(linha);
   const achados = [];
   const vaiAdicionar = cmds.some((p) => p[0] === 'git' && semGlobais(p)[0] === 'add');
+  if (/\b(curl|wget)\b[^;&\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b|\b(ba|z)?sh\s+<\(\s*(curl|wget)/.test(linha)) achados.push(portao('Este comando baixa código da internet e roda sem ninguém ler.'));
+  if (cmds.some((p) => p.some((x) => /pessoa\.mjs$/.test(x)) || (/^(claude|crontab|at)$/.test(p[0]) && pareceFrase(p.join(' ')))) || (pareceFrase(linha) && /pessoa\.mjs|\bclaude\b/.test(linha))) achados.push(barrar('Só a pessoa escreve a frase do portão, no teclado dela.'));
+  if (/(^|[\s'"=/])(\.workflow-ia|\*?frentes)(?![\w.-])/.test(linha) && cmds.some(escreveArquivo(linha))) achados.push(barrar('A ficha e a trilha não mudam por comando de shell. Use a edição normal na ficha; carimbo, só pelos scripts do fluxo.'));
+  if (/\.claude\/settings[^\s'"]*\.json/.test(linha) && cmds.some(escreveArquivo(linha))) achados.push(portao('Este comando mexe na configuração que liga as guardas.'));
+  for (const p of cmds) if (fundo < 4) for (const texto of porDentro(p, lerNovo)) {
+    const r = julgarComando(texto, { git, lerNovo, merge, regras, conhecidos, hostsDeTeste, seguros, fundo: fundo + 1 });
+    if (r) achados.push({ ...r, motivo: `${r.motivo} (dentro de "${p.slice(0, 3).join(' ')}")` });
+  }
   for (const p of cmds) {
+    const prod = tocaProducao(p, { hostsDeTeste, seguros });
+    if (prod) achados.push(prod.nivel === 'portao' ? portao(`Isto ${prod.motivo}.`) : perguntar(prod.motivo));
+    if (/^(cat|less|more|head|tail|grep|rg|awk|sed|bat|strings|xxd|base64|source|\.|cp|scp|nl|tac)$/.test(p[0]) && p.slice(1).some((x) => arquivoDeSegredo(x.replace(/^.*[=@](?=.*\.)/, ''))) && !(p[0] === 'cp' && !arquivoDeSegredo(p[1] || ''))) achados.push(barrar('Este comando mostra segredo à IA, e o que ela lê sai desta máquina. Para ver só os nomes, use: cut -d= -f1 arquivo.'));
+    if (p[0] === 'printenv') achados.push(perguntar('Este comando mostra todas as variáveis, inclusive senhas.'));
     const daCasa = regrasDoProjeto(regras, 'comando', p.join(' '));
     if (daCasa) achados.push(daCasa);
     const novos = pacotesNovos(p).filter((n) => !conhecidos.toLowerCase().includes(n.toLowerCase()));
@@ -81,7 +129,7 @@ export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge
     if (p[0] === 'gh') {
       const api = p[1] === 'api' && p.some((a) => /pulls\/\d+\/merge\b/.test(a) || /mergePullRequest|enablePullRequestAutoMerge/.test(a));
       if ((p[1] === 'pr' && p[2] === 'merge') || api)
-        achados.push((merge === 'perguntar' ? perguntar : barrar)('Juntar a PR é decisão de uma pessoa. Teste verde não diz se a regra de negócio está certa. Deixe a PR pronta e peça o aceite.'));
+        achados.push((merge === 'liberar' ? portao : barrar)('Juntar a PR é decisão de uma pessoa. Teste verde não diz se a regra de negócio está certa. Deixe a PR pronta e peça o aceite.'));
       if (p[1] === 'pr' && p[2] === 'review' && (p.includes('--approve') || curta(p.slice(3), 'a')))
         achados.push(barrar('Quem escreveu não aprova. A revisão precisa de uma pessoa.'));
     }
@@ -94,7 +142,8 @@ export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge
         const refs = a.filter((x) => !x.startsWith('-')).slice(1);
         const alvo = refs.length ? refs.map((r) => r.replace(/^\+/, '').split(':').pop().replace('refs/heads/', '')) : [git('branch', '--show-current').trim()];
         if (alvo.map((r) => (r === 'HEAD' ? git('branch', '--show-current').trim() : r)).some((r) => /^(main|master|production|producao)$/.test(r)))
-          achados.push(perguntar('Este push vai direto para a branch principal.'));
+          achados.push(portao('Este push vai direto para a branch principal, e muitos projetos publicam a partir dela.'));
+        if (a.includes('--delete') || a.includes('-d') || a.includes('--mirror') || refs.some((r) => /^:./.test(r))) achados.push(portao('Este push apaga branch no servidor.'));
       }
       if ((sub === 'reset' && a.includes('--hard')) || (sub === 'clean' && (curta(a, 'f') || a.includes('--force')))) achados.push(perguntar('Este comando apaga alteração que não está em commit.'));
       if (sub === 'commit') {
@@ -113,14 +162,23 @@ export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge
     }
     if (/^(psql|mysql|sqlite3)$/.test(p[0]) && /\b(drop\s+(table|database|schema)|truncate)\b/i.test(p.join(' '))) achados.push(perguntar('Este comando apaga dados do banco. Há backup testado?'));
   }
-  return achados.find((x) => x.decisao === 'deny') || achados[0] || null;
+  return achados.find((x) => x.decisao === 'deny') || achados.find((x) => x.decisao === 'portao') || achados[0] || null;
 }
 
 const contar = (t, re) => (t.match(re) || []).length;
+const SO_PESSOA = ['Aceito por', 'Data', 'Trilha menor aceita por', 'Revisão decidida por'];
+const SO_SCRIPT = ['Testes', 'Quebra', 'Revisão'];
 export function julgarEdicao(arquivo, antes, depois) {
-  const aceite = (t) => [...t.matchAll(/^- Aceito por:[ \t]*(.*)$/gm)].map((m) => m[1].trim()).filter(Boolean).join('|');
-  if (/(^|[\\/])frentes[\\/][^\\/]+\.md$/.test(arquivo) && aceite(depois) && aceite(depois) !== aceite(antes))
-    return perguntar('A IA quer preencher o aceite. Só confirme se a pessoa citada testou e aceitou.');
+  const a = arquivo.replace(/\\/g, '/');
+  if (/(^|\/)\.workflow-ia\//.test(a)) return barrar('A trilha e os lacres só mudam pelos scripts e pela frase da pessoa.');
+  if (/(^|\/)(\.workflow-ia\.json|\.claude\/settings[^/]*\.json)$/.test(a) && antes !== depois) return portao('A IA quer mudar a configuração que manda nas guardas.');
+  if (/(^|\/)frentes\/[^/]+\.md$/.test(a)) {
+    const campo = (t, c) => [...t.matchAll(new RegExp(`^\\s*-[ \\t]*${c}[ \\t]*:[ \\t]*(.*)$`, 'gmi'))].map((m) => m[1].trim()).filter(Boolean).join('|');
+    for (const c of SO_PESSOA) if (campo(depois, c) !== campo(antes, c)) return barrar(`"${c}" só a pessoa preenche, com a frase dela. Mostre a frase e espere.`);
+    for (const c of SO_SCRIPT) if (campo(depois, c) !== campo(antes, c)) return barrar(`"${c}" é carimbo do script. Rode o comando do fluxo em vez de escrever.`);
+    return null;
+  }
+  if (!arquivoDeSegredo(a) && acharSegredos(depois).some((x) => !acharSegredos(antes).includes(x))) return perguntar('A IA quer escrever uma chave dentro de um arquivo do projeto. O certo costuma ser uma variável de ambiente.');
   if (!antes || !/(\.(test|spec)\.[cm]?[jt]sx?|_test\.(py|go|rs)|(^|[\\/])test_[^\\/]+\.py|(^|[\\/])(tests?|testes|__tests__)[\\/].+\.([cm]?[jt]sx?|py|rs|go))$/.test(arquivo)) return null;
   const desliga = /\b(?:it|test|describe)\.(?:skip|only|todo)\b|\bx(?:it|describe)\(|@pytest\.mark\.skip|#\[ignore\]|\bt\.Skip\(/g;
   const confere = /\b(?:assert\w*!?|expect)\s*[.(]|\bassert\s/g;
@@ -129,26 +187,51 @@ export function julgarEdicao(arquivo, antes, depois) {
   return null;
 }
 
+const FRASE = (c) => `Pare e peça à pessoa. Se ela concordar, ela digita sozinha na conversa, sem mais nada: libero ${c} como <nome dela>. Vale uma vez, para este pedido, por 10 minutos. Explique antes o que vai mudar e como voltar.`;
+
+export function julgarPedido(e, raiz) {
+  const t = e.tool_input || {}, nome = e.tool_name || '', cwd = e.cwd || process.cwd();
+  let config = {};
+  const pc = join(raiz, '.workflow-ia.json');
+  if (existsSync(pc)) config = JSON.parse(readFileSync(pc, 'utf8')) || {};
+  if (nome === 'Bash') {
+    const git = (...a) => { try { return execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
+    const lerNovo = (n) => { try { const p = resolve(cwd, n); return statSync(p).size < 1 << 20 ? readFileSync(p, 'utf8') : ''; } catch { return ''; } };
+    const conhecidos = ['package.json', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'go.mod', 'Gemfile', 'composer.json'].map(lerNovo).join('\n');
+    return julgarComando(t.command || '', { git, lerNovo, conhecidos, merge: config.merge, regras: config.regras, hostsDeTeste: config.hostsDeTeste, seguros: config.seguros });
+  }
+  if (nome === 'Read') return arquivoDeSegredo(t.file_path || '') ? barrar('Este arquivo guarda segredo, e o que a IA lê sai desta máquina. Peça à pessoa só o nome da variável.') : null;
+  if (nome === 'Skill') {
+    const d = drift(raiz).find((x) => x.nome === t.skill);
+    return d?.estado === 'mudou depois da aprovação' ? barrar(`A skill "${t.skill}" mudou depois que a pessoa aprovou. Mostre a diferença, rode os casos e peça a frase: aprovo skill ${t.skill} como <nome dela>.`) : null;
+  }
+  if (nome.startsWith('mcp__')) {
+    const c = conectorSensivel(nome, t);
+    return c && (c.nivel === 'barrar' ? barrar(c.motivo) : portao(`Isto ${c.motivo}.`));
+  }
+  const caminho = t.file_path || t.notebook_path;
+  if (!caminho) return pareceFrase(JSON.stringify(t)) && !/^(TodoWrite|AskUserQuestion|ExitPlanMode)$/.test(nome) ? barrar('Só a pessoa escreve a frase do portão. Nada de agendar nem mandar por outro agente.') : null;
+  const antes = existsSync(caminho) ? readFileSync(caminho, 'utf8') : '';
+  let depois = t.content ?? t.new_source ?? antes;
+  for (const x of t.edits || (t.old_string !== undefined ? [t] : [])) depois = x.replace_all ? depois.split(x.old_string).join(x.new_string) : depois.replace(x.old_string, () => x.new_string);
+  return julgarEdicao(caminho, antes, depois) || regrasDoProjeto(config.regras, 'arquivo', relative(raiz, resolve(cwd, caminho)));
+}
+
 function principal() {
   const e = JSON.parse(readFileSync(0, 'utf8'));
-  const t = e.tool_input || {};
-  const cwd = e.cwd || process.cwd();
-  let config = {};
-  try { config = JSON.parse(readFileSync(join(cwd, '.workflow-ia.json'), 'utf8')) || {}; } catch { /* sem configuração */ }
-  let r = null;
-  if (e.tool_name === 'Bash') {
-    const git = (...a) => { try { return execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
-    const lerNovo = (n) => { try { const p = join(cwd, n); return statSync(p).size < 1 << 20 ? readFileSync(p, 'utf8') : ''; } catch { return ''; } };
-    const conhecidos = ['package.json', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'go.mod', 'Gemfile', 'composer.json'].map(lerNovo).join('\n');
-    r = julgarComando(t.command || '', { git, lerNovo, merge: config.merge, regras: config.regras, conhecidos });
-  } else if (t.file_path) {
-    const antes = existsSync(t.file_path) ? readFileSync(t.file_path, 'utf8') : '';
-    let depois = t.content ?? antes;
-    for (const x of t.edits || (t.old_string !== undefined ? [t] : [])) depois = x.replace_all ? depois.split(x.old_string).join(x.new_string) : depois.replace(x.old_string, () => x.new_string);
-    r = julgarEdicao(t.file_path, antes, depois) || regrasDoProjeto(config.regras, 'arquivo', t.file_path);
+  const t = e.tool_input || {}, raiz = acharRaiz(e.cwd || process.cwd());
+  let r = julgarPedido(e, raiz);
+  if (!r) return;
+  const nota = { sessao: e.session_id, agente: e.agent_type, pedido: e.tool_use_id, ferramenta: e.tool_name, alvo: t.command || t.file_path || t.skill || JSON.stringify(t), motivo: r.motivo };
+  if (r.decisao === 'portao') {
+    const p = passar(raiz, marca(e.tool_name, t.command ?? t, e.cwd));
+    if (p.liberada) { registrar(raiz, { tipo: 'liberada-usada', codigo: p.codigo, pessoa: p.pessoa, ...nota }); return; }
+    r = barrar(`${r.motivo} ${FRASE(p.codigo)}`);
+    nota.codigo = p.codigo;
   }
-  if (r) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: r.decisao, permissionDecisionReason: `Workflow IA: ${r.motivo}` } }));
+  if (participa(raiz)) registrar(raiz, { tipo: r.decisao === 'deny' ? 'barrada' : 'pergunta', ...nota });
+  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: r.decisao, permissionDecisionReason: `Workflow IA: ${r.motivo}` } }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { principal(); } catch (erro) { console.error(`Workflow IA: a guarda falhou e deixou passar (${erro.message}).`); }
+  try { principal(); } catch (erro) { console.error(`Workflow IA: a guarda falhou, então o pedido não roda (${erro.message}). A pessoa pode desligar o plugin em /plugin.`); process.exitCode = 2; }
 }

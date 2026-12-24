@@ -13,3 +13,7 @@ const PADROES = [
 export const acharSegredos = (texto) => PADROES.filter(([, re]) => re.test(texto)).map(([nome]) => nome);
 export const arquivoDeSegredo = (nome) =>
   /(^|\/)\.env(\.[^/]+)?$/.test(nome) && !/\.(example|exemplo|sample|template)$/.test(nome) || /\.(pem|p12|pfx|key)$|(^|\/)id_(rsa|ed25519)$/.test(nome);
+/** Troca o valor por um aviso, para o diário nunca guardar a chave. */
+export const esconderSegredos = (texto) => PADROES.reduce((t, [nome, re]) => t.replace(new RegExp(re.source, 'g'), `[${nome}]`), texto)
+  .replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [escondido]')
+  .replace(/((?:senha|password|passwd|secret|token|api[_-]?key)["']?\s*[=:]\s*["']?)(?!\$)[^\s"'&]{4,}/gi, '$1[escondido]');

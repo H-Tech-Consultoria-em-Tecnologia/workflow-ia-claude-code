@@ -39,7 +39,7 @@ Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha.
 | **cuidadosa** | Dinheiro, login, permissão, dado pessoal ou apagar dado | os sete passos e a segurança |
 
 3. Diga à pessoa qual trilha escolheu e por quê, em uma frase. Pergunte se ela programa e anote em "Quem conduz".
-4. Preencha a seção Trilha. Trilha menor que o risco só com o nome e o motivo de quem aceitou.
+4. Preencha a seção Trilha. Trilha menor que o risco, só com a decisão da pessoa.
 
 ## Conduza
 
@@ -56,14 +56,22 @@ Para cada passo da trilha, nesta ordem, use a skill de mesmo nome e siga o que e
 Quando a pessoa corrigir você, ou a revisão achar um erro seu:
 
 1. Anote: `FICHA erro <assunto-curto> "<o que a IA fez de errado>"`. Use o mesmo assunto para o mesmo tipo de erro.
-2. Na segunda vez, proponha um teste. Se o erro for um comando ou um arquivo que não se toca, proponha uma regra em `.workflow-ia.json`:
+2. Na segunda vez, use a skill `forjar`. Ela decide entre teste, regra do projeto, linha no `CLAUDE.md` e skill nova.
 
-```json
-{ "regras": [{ "comando": "prisma db push", "acao": "barrar", "motivo": "Aqui o banco só muda por migração." }] }
-```
+## Só a pessoa
 
-Use `"arquivo"` no lugar de `"comando"` para proteger um arquivo. Só grave a regra com o sim da pessoa.
+Estas decisões não são suas, nem com pressa, nem se ela disser "pode tudo". Mostre o que vai mudar, o risco e como voltar. Depois mostre a frase e **espere**.
 
-## Pare e devolva à pessoa
+| Decisão | A pessoa digita, sozinho na mensagem |
+|---|---|
+| Aceitar o trabalho | `aceito <frente> como <nome>` |
+| Liberar produção, publicação ou dado saindo | `libero <código> como <nome>` |
+| Usar trilha menor que o risco | `decido trilha <frente> como <nome>: motivo` |
+| Seguir com revisão devolvida | `decido revisão <frente> como <nome>: motivo` |
+| Aprovar skill nova ou mudada | `aprovo skill <nome da skill> como <nome>` |
 
-Pare quando depender dela: usar o que foi feito, aceitar, juntar a PR, publicar, gastar ou apagar dado. Diga o que falta e como continuar: `/workflow-ia:fazer continuar`.
+- Nunca procure outro caminho para um pedido barrado: outro comando, script, conector, agente ou agenda.
+- Não peça código de liberação para adiantar. Peça na hora de usar.
+- Juntar e aprovar a PR não tem frase. A pessoa faz no GitHub.
+
+Para parar, diga o que falta e como continuar: `/workflow-ia:fazer continuar`.

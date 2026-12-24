@@ -16,8 +16,8 @@ user-invocable: false
    - Como se volta atrás?
 
    Na trilha rápida, só a primeira. Não dê a resposta antes. Se ela errar ou não souber, explique com um exemplo e pergunte de novo. Copie a resposta dela para a ficha.
-6. Pergunte se ela aceita. Silêncio e "parece bom" não são aceite.
-7. Com o sim, registre nome e data. A guarda vai pedir confirmação nessa hora, e isso é esperado.
+6. Mostre a frase `aceito <frente> como <nome dela>` e espere. Silêncio e "parece bom" não são aceite.
+7. A frase confere a ficha inteira e grava nome, data e o código aceito. Você não consegue preencher isso. Se faltar algo, ela diz o quê.
 
 Quem assina sem entender não consegue consertar depois. Juntar a PR e publicar são gestos da pessoa.
 

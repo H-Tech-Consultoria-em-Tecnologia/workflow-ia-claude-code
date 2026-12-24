@@ -18,7 +18,7 @@
 
 ## Especificar
 - Problema: Dona Lia leva 35 minutos por dia para somar encomendas à mão
-- Fim: 2026-12-18
+- Fim: 2026-12-24
 - Número-alvo: 5 minutos por dia
 - Fica fora: cobrança, entrega e passar o caderno para o arquivo, que a filha dela já faz à noite
 - Perguntas abertas: nenhuma
@@ -41,8 +41,8 @@
 - Muda para quem usa: "vejo o total pronto e não somo mais no papel"
 - Pior caso: "ele me diz o número do pedido errado e eu olho no caderno"
 - Como volta: "somo no caderno, como antes"
-- Aceito por: Dona Lia
-- Data: 2026-12-17
+- Aceito por: Dona Lia · código 138784a34812 · trilha 1bae6faec4aa
+- Data: 2026-12-24
 
 ## Ensinar
 - Guia: guias/encomendas.md

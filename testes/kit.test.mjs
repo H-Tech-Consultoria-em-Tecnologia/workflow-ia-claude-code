@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { julgarComando, julgarEdicao, pacotesNovos, separar } from '../plugin/hooks/guarda.mjs';
-import { TRILHAS, conferir, impressao, sinaisDeRisco } from '../plugin/scripts/ficha.mjs';
+import { TRILHAS, aceitar, conferir, impressao, sinaisDeRisco } from '../plugin/scripts/ficha.mjs';
 import { quebrar } from '../plugin/scripts/quebrar.mjs';
 import { examinar, relatorio } from '../plugin/scripts/raio-x.mjs';
 import { AREAS, abrir, medirBusca } from '../plugin/scripts/verificar.mjs';
@@ -25,7 +25,7 @@ const d = (c, o) => julgarComando(c, o)?.decisao ?? 'passa';
 
 test('guarda: barra juntar e aprovar PR', () => {
   for (const c of ['gh pr merge 1', 'cd x && gh pr merge 1 --squash', 'GH_TOKEN=a gh pr merge 2', 'bash -c "gh pr merge 1"', 'gh api -X PUT repos/a/b/pulls/3/merge', 'gh pr review 1 --approve', 'gh pr review 1 -a']) assert.equal(d(c), 'deny', c);
-  assert.equal(d('gh pr merge 1', { merge: 'perguntar' }), 'ask');
+  assert.equal(d('gh pr merge 1', { merge: 'liberar' }), 'portao');
 });
 test('guarda: não confunde texto com comando', () => {
   for (const c of ['echo "gh pr merge 1"', "git commit -m 'fala de git push --force'", 'gh pr view 1', 'gh pr create --title "merge"', 'git push origin minha-branch', 'rm -rf node_modules', 'git status']) assert.equal(d(c), 'passa', c);
@@ -33,9 +33,9 @@ test('guarda: não confunde texto com comando', () => {
 });
 test('guarda: push, limpeza e banco', () => {
   assert.equal(d('git push --force'), 'deny'); assert.equal(d('git push origin +a:b'), 'deny');
-  assert.equal(d('git push --force-with-lease origin x'), 'ask'); assert.equal(d('git -C /x push origin HEAD:main'), 'ask');
-  assert.equal(d('git push', { git: () => 'main\n' }), 'ask');
-  assert.equal(d('git push origin HEAD', { git: () => 'main\n' }), 'ask');
+  assert.equal(d('git push --force-with-lease origin x'), 'ask'); assert.equal(d('git -C /x push origin HEAD:main'), 'portao');
+  assert.equal(d('git push', { git: () => 'main\n' }), 'portao');
+  assert.equal(d('git push origin HEAD', { git: () => 'main\n' }), 'portao');
   assert.equal(d('git reset --hard'), 'ask'); assert.equal(d('git clean -fd'), 'ask'); assert.equal(d('git commit --no-verify -m a'), 'ask');
   assert.equal(d('rm -rf ~'), 'deny'); assert.equal(d('rm -fr /'), 'deny'); assert.equal(d('psql -c "drop table clientes"'), 'ask');
 });
@@ -47,7 +47,7 @@ test('guarda: segredo no commit, pelo programa inteiro', () => {
   assert.ok(!x.stdout.includes(CHAVE));
   versionar(r); assert.match(pedir('git commit -m a').stdout, /deny/);
   por(r, { 'a.js': 'const k = process.env.K' }); versionar(r); assert.equal(pedir('git commit -m a').stdout, '');
-  assert.equal(spawnSync('node', [S('hooks/guarda.mjs')], { input: 'lixo', encoding: 'utf8' }).status, 0);
+  assert.equal(spawnSync('node', [S('hooks/guarda.mjs')], { input: 'lixo', encoding: 'utf8' }).status, 2, 'guarda com defeito trava');
 });
 test('guarda: teste enfraquecido e aceite pela IA', () => {
   const t = "test('a', () => { assert.equal(1, 1); assert.ok(x) })";
@@ -55,7 +55,7 @@ test('guarda: teste enfraquecido e aceite pela IA', () => {
   assert.equal(julgarEdicao('/r/a.test.js', t, t.replace('; assert.ok(x)', '')).decisao, 'ask');
   assert.equal(julgarEdicao('/r/a.test.js', t, `${t}\n${t}`), null);
   assert.equal(julgarEdicao('/r/a.test.js', '', t), null);
-  assert.equal(julgarEdicao('/r/frentes/a.md', '- Aceito por:\n- Data:', '- Aceito por: Ana\n- Data:').decisao, 'ask');
+  assert.equal(julgarEdicao('/r/frentes/a.md', '- Aceito por:\n- Data:', '- Aceito por: Ana\n- Data:').decisao, 'deny');
   assert.equal(julgarEdicao('/r/frentes/a.md', '- Aceito por:\n- Data:', '- Aceito por:\n- Data:\nx'), null);
 });
 test('ficha: percorre os sete passos e a prova vence quando o código muda', () => {
@@ -81,9 +81,11 @@ test('ficha: percorre os sete passos e a prova vence quando o código muda', () 
   assert.equal(f('revisar', 'caixa', 'aprovada', 'conferi R1').status, 0);
   troca({ 'Concluiu sem ajuda': 'sim', 'Número depois': '9 min' }); assert.equal(para(), 'assinar');
   troca({ 'Aceito por': 'Claude', Data: '2027-02-10', 'Muda para quem usa': 'soma sozinho', 'Pior caso': 'avisa o pedido', 'Como volta': 'usa o caderno' }); assert.equal(para(), 'assinar');
-  troca({ 'Aceito por': 'Ana' }); assert.equal(para(), 'ensinar');
+  troca({ 'Aceito por': 'Ana' }); assert.equal(para(), 'assinar', 'nome escrito à mão não vale');
+  assert.deepEqual(aceitar(r, 'caixa', 'Ana'), []); assert.equal(para(), 'ensinar');
   troca({ Guia: 'guia.md', 'Lição': 'medir antes', Destino: 'ficou no projeto' }); assert.equal(para(), 'fim');
-  const antes = impressao(r); por(r, { 'soma.js': '2' }); assert.notEqual(impressao(r), antes); assert.equal(para(), 'provar');
+  const antes = impressao(r); por(r, { 'soma.js': '2' }); assert.notEqual(impressao(r), antes); assert.equal(para(), 'fim', 'o aceite vale para o código aceito');
+  troca({ 'Aceito por': '' }); assert.equal(para(), 'provar', 'sem aceite, a prova vence');
 });
 test('raio-x: nunca dá Bem só pela presença de teste ou de guarda', () => {
   const casa = mkdtempSync(join(tmpdir(), 'casa-'));
@@ -152,8 +154,8 @@ test('verificação de rag: conta acerto, erro e página proibida', () => {
 test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
   const pasta = new URL('../plugin/skills/', import.meta.url).pathname;
   const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
-  assert.equal(textos.length, 18);
-  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 2);
+  assert.equal(textos.length, 20);
+  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 3);
   textos.forEach((t) => assert.ok(t.split('\n').length <= 80));
   const fixo = Math.ceil(textos.map((t) => t.split('---')[1]).join('').length / 4);
   const media = Math.round(textos.join('').length / 4 / textos.length);
@@ -162,5 +164,6 @@ test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
 });
 test('o exemplo passa nos sete passos com o carimbo em dia', () => {
   const r = new URL('../exemplo/', import.meta.url).pathname;
-  assert.equal(conferir(readFileSync(join(r, 'frentes/encomendas.md'), 'utf8'), r), null);
+  const ficha = readFileSync(join(r, 'frentes/encomendas.md'), 'utf8');
+  assert.equal(conferir(ficha, r), null); assert.ok(ficha.includes(`Aceito por: Dona Lia · código ${impressao(r)} `), 'o exemplo mudou depois do aceite');
 });

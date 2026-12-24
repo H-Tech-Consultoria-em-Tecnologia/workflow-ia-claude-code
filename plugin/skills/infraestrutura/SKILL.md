@@ -6,6 +6,14 @@ user-invocable: false
 
 # Infraestrutura: publicar sabendo voltar
 
+## Produção só com a pessoa
+
+1. Separe os ambientes: a chave de produção não fica na máquina nem no `.env` onde a IA trabalha.
+2. Dê à IA uma chave que só mexe no ambiente de teste. Portão ajuda; chave que não existe não vaza nem apaga.
+3. Guarde a cópia do banco em outro lugar, com outra chave, e teste a volta.
+4. Antes de pedir a liberação, escreva: o que muda, como saber que deu certo em cinco minutos e como voltar.
+5. No servidor, exija aprovação de outra pessoa para publicar, quando o plano permitir.
+
 ## Primeiro, o sinal
 
 Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/verificar.mjs" infraestrutura`. O script aponta onde olhar. Zero achado não prova que está bom.

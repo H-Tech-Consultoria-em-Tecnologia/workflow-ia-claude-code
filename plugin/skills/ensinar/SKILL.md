@@ -8,7 +8,7 @@ user-invocable: false
 
 1. Escreva um guia de uma página para a pessoa do Campo: quando usar, os passos e o que fazer se der errado. Use as palavras dela.
 2. Escreva a lição em uma frase, com o fato que a provou. "Comunicar melhor" não é lição.
-3. Leia `memoria/erros-da-ia.md`, se existir. Assunto repetido vira teste ou regra do projeto.
+3. Leia `memoria/erros-da-ia.md`, se existir. Assunto repetido vai para a skill `forjar`.
 4. A lição pode virar teste, guarda ou verificação? Prefira isso a mais um texto para lembrar.
 5. Guarde na memória só o que o código não conta. Veja a skill `memoria`.
 6. Decida o destino: "virou produto", se já serviu a três casos, ou "ficou no projeto".

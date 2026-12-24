@@ -14,6 +14,7 @@ import { quebrar } from './quebrar.mjs';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { acharRaiz, pastaDeEstado, registrar } from './trilha.mjs';
 
 export const PASSOS = ['trilha', 'campo', 'lembrar', 'especificar', 'delegar', 'seguranca', 'provar', 'assinar', 'ensinar'];
 export const TRILHAS = {
@@ -99,13 +100,13 @@ const dataValida = (s) => {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 };
 
-/** Impressão do código: muda quando qualquer arquivo fora de frentes/ muda. */
+/** Impressão do código: muda quando qualquer arquivo fora de frentes/ e .workflow-ia/ muda. */
 export function impressao(raiz) {
   const git = (...a) => execFileSync('git', ['-C', raiz, ...a], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
   let lista;
   try { lista = git('ls-files', '-co', '--exclude-standard', '-z'); } catch { return null; }
   const h = createHash('sha256');
-  for (const nome of [...new Set(lista.split('\0'))].filter((n) => n && !n.startsWith('frentes/')).sort()) {
+  for (const nome of [...new Set(lista.split('\0'))].filter((n) => n && !/^(frentes|\.workflow-ia)\//.test(n)).sort()) {
     const p = join(raiz, nome);
     if (!existsSync(p) || !lstatSync(p).isFile()) continue;
     h.update(nome).update('\0').update(readFileSync(p)).update('\0');
@@ -118,6 +119,10 @@ function caminhosMudados(raiz) {
 }
 const trilhaDe = (f) => ({ rapida: 'rápida', 'rápida': 'rápida', normal: 'normal', cuidadosa: 'cuidadosa' })[(f.trilha?.Escolha || '').toLowerCase()];
 
+/** Depois do aceite, a ficha vale para o código que a pessoa aceitou, e não para o de hoje. */
+const codigoAceito = (f) => f.assinar?.['Aceito por']?.match(/ · código ([0-9a-f]{12})/)?.[1];
+const codigoDe = (f, raiz) => codigoAceito(f) || impressao(raiz);
+
 const REGRAS = {
   trilha(s, e, f, raiz) {
     const escolha = trilhaDe(f);
@@ -126,7 +131,7 @@ const REGRAS = {
     if (escolha === 'cuidadosa' || s['Trilha menor aceita por']) return;
     const p = f.especificar || {};
     const sinais = [...sinaisDeRisco([f.campo?.Tarefa, p.Problema, ...Object.entries(p).filter(([k]) => /^R\d+$/.test(k)).map(([, v]) => v)].filter(Boolean).join(' ')), ...caminhosMudados(raiz)];
-    if (sinais.length) e.push(`há sinal de risco (${sinais.slice(0, 4).join(', ')}); use a trilha cuidadosa ou registre "- Trilha menor aceita por: nome e motivo"`);
+    if (sinais.length) e.push(`há sinal de risco (${sinais.slice(0, 4).join(', ')}); use a trilha cuidadosa ou a pessoa digita "decido trilha <frente> como <nome dela>: motivo"`);
   },
   campo(s, e) {
     for (const c of ['Pessoa', 'Tarefa', 'Como foi medido']) if (!s[c]) e.push(`falta "${c}"`);
@@ -164,23 +169,24 @@ const REGRAS = {
     const m = (s.Testes || '').match(/^(passou|falhou) .*código ([0-9a-f]{12})/);
     if (!m) e.push('falta o carimbo dos testes; use "ficha.mjs rodar"');
     else if (m[1] === 'falhou') e.push('o último teste carimbado falhou');
-    else if (m[2] !== impressao(raiz)) e.push('o código mudou depois do teste; rode de novo');
+    else if (m[2] !== codigoDe(f, raiz)) e.push('o código mudou depois do teste; rode de novo');
     if (trilhaDe(f) === 'rápida') return;
-    const atual = m && impressao(raiz);
+    const atual = m && codigoDe(f, raiz);
     const q = (s.Quebra || '').match(/^(\d+) de (\d+) percebidas.*código ([0-9a-f]{12})/);
     if (!q) e.push('falta a quebra de propósito; use "ficha.mjs quebrar"');
     else if (q[3] !== atual) e.push('o código mudou depois da quebra de propósito; repita');
     else if ((q[1] !== q[2] || q[2] === '0') && !s['Quebra explicada']) e.push('o teste não percebeu toda quebra; melhore o teste ou escreva o motivo em "Quebra explicada"');
     const r = (s['Revisão'] || '').match(/^(aprovada|volta) .*código ([0-9a-f]{12})/);
     if (!r) e.push('falta o parecer de quem não escreveu o código; use "ficha.mjs revisar"');
-    else if (r[1] === 'volta' && !s['Revisão decidida por']) e.push('a revisão devolveu o trabalho; corrija, ou a pessoa decide seguir em "Revisão decidida por"');
+    else if (r[1] === 'volta' && !s['Revisão decidida por']?.includes(`código ${r[2]}`)) e.push('a revisão devolveu o trabalho; corrija, ou a pessoa decide seguir em "Revisão decidida por"');
     else if (r[2] !== atual) e.push('o código mudou depois da revisão; peça outra');
     if (!/^sim\b/i.test(s['Concluiu sem ajuda'] || '')) e.push('a pessoa do Campo ainda não concluiu a tarefa sem ajuda');
     if (!/\d/.test(s['Número depois'] || '')) e.push('"Número depois" precisa de um número');
   },
   assinar(s, e, f) {
     for (const c of trilhaDe(f) === 'rápida' ? ['Muda para quem usa'] : ['Muda para quem usa', 'Pior caso', 'Como volta']) if (!s[c]) e.push(`falta a resposta da pessoa em "${c}"`);
-    if (!s['Aceito por']) e.push('falta o aceite de uma pessoa');
+    if (!s['Aceito por']) e.push('falta o aceite: a pessoa digita "aceito <frente> como <nome dela>"');
+    else if (!/^.+? · código [0-9a-f]{12} · trilha [0-9a-f]{12}$/.test(s['Aceito por'])) e.push('o aceite não veio pela frase da pessoa');
     else if (/\b(claude|ia|agente|copilot|gpt|codex)\b/i.test(s['Aceito por'])) e.push('quem aceita é uma pessoa, não a IA');
     if (!dataValida(s.Data)) e.push('"Data" precisa de uma data AAAA-MM-DD');
   },
@@ -204,8 +210,36 @@ export function conferir(texto, raiz, ate = 'ensinar') {
   return null;
 }
 
+const hoje = () => new Date().toISOString().slice(0, 10);
+const porCampo = (t, secao, campo, valor) => {
+  const re = new RegExp(`^- ${campo}:.*$`, 'm');
+  return re.test(t) ? t.replace(re, () => `- ${campo}: ${valor}`) : t.replace(new RegExp(`^## ${secao}[ \\t]*$`, 'm'), (x) => `${x}\n- ${campo}: ${valor}`);
+};
+const abrir = (raiz, nome) => { const p = join(raiz, 'frentes', `${nome}.md`); return existsSync(p) ? [p, readFileSync(p, 'utf8')] : null; };
+
+/** Estas duas só são chamadas pelo gancho que lê a frase digitada pela pessoa. */
+export function aceitar(raiz, nome, pessoa, extra = {}) {
+  const x = abrir(raiz, nome);
+  if (!x) return [`não achei frentes/${nome}.md`];
+  const codigo = impressao(raiz);
+  if (!codigo) return ['o aceite precisa de um repositório git'];
+  const com = (trilha) => porCampo(porCampo(x[1], 'Assinar', 'Data', hoje()), 'Assinar', 'Aceito por', `${pessoa} · código ${codigo} · trilha ${trilha}`);
+  const r = conferir(com('0'.repeat(12)), raiz, 'assinar');
+  if (r) return r.erros.map((m) => `${r.passo}: ${m}`);
+  writeFileSync(x[0], com(registrar(raiz, { ...extra, tipo: 'aceite', alvo: nome, frente: nome, pessoa, codigo })));
+  return [];
+}
+export function decidir(raiz, qual, nome, pessoa, motivo, extra = {}) {
+  const x = abrir(raiz, nome);
+  if (!x) return [`não achei frentes/${nome}.md`];
+  const trilha = qual === 'trilha', codigo = impressao(raiz);
+  registrar(raiz, { ...extra, tipo: 'decisao', alvo: `${qual} de ${nome}`, frente: nome, pessoa, motivo, codigo });
+  writeFileSync(x[0], porCampo(x[1], trilha ? 'Trilha' : 'Provar', trilha ? 'Trilha menor aceita por' : 'Revisão decidida por', `${pessoa} em ${hoje()} · código ${codigo} · ${motivo}`));
+  return [];
+}
+
 function principal([cmd, nome, ...resto]) {
-  const raiz = process.cwd();
+  const raiz = acharRaiz();
   const pasta = join(raiz, 'frentes');
   const sair = (msg, cod) => { (cod ? console.error : console.log)(msg); process.exitCode = cod; };
   if (cmd === 'estado') {
@@ -234,6 +268,7 @@ function principal([cmd, nome, ...resto]) {
   if (!['nova', 'conferir', 'rodar', 'quebrar', 'revisar'].includes(cmd) || !/^[a-z0-9][a-z0-9-]*$/.test(nome || ''))
     return sair('Uso: ficha.mjs nova|conferir|rodar|quebrar|revisar <nome-em-minusculas> | estado | sugerir | erro', 2);
   const arq = join(pasta, `${nome}.md`);
+  if (cmd === 'nova' || existsSync(arq)) writeFileSync(join(pastaDeEstado(raiz), 'atual'), nome);
   if (cmd === 'nova') {
     if (existsSync(arq)) return sair(`A ficha já existe: frentes/${nome}.md`, 1);
     mkdirSync(pasta, { recursive: true });
@@ -249,6 +284,7 @@ function principal([cmd, nome, ...resto]) {
     return r ? sair(`Parou em ${r.passo}:\n${r.erros.map((x) => `- ${x}`).join('\n')}`, 1) : sair(`Passou até ${ate}.`, 0);
   }
   const carimbar = (campo, valor) => {
+    registrar(raiz, { tipo: 'carimbo', alvo: campo, motivo: valor });
     const t = readFileSync(arq, 'utf8'), re = new RegExp(`^- ${campo}:.*$`, 'm');
     if (!re.test(t)) { sair(`A ficha não tem a linha "- ${campo}:".`, 2); return false; }
     writeFileSync(arq, t.replace(re, () => `- ${campo}: ${valor}`));
@@ -277,9 +313,8 @@ function principal([cmd, nome, ...resto]) {
   if (!antes) return sair('A prova precisa de um repositório git.', 2);
   const r = spawnSync(comando[0], comando.slice(1), { stdio: 'inherit', cwd: raiz });
   const ok = r.status === 0;
-  const linha = `- Testes: ${ok ? 'passou' : 'falhou'} em ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · código ${impressao(raiz)} · \`${comando.join(' ')}\``;
-  if (!/^- Testes:.*$/m.test(texto)) return sair('A ficha não tem a linha "- Testes:" em Provar.', 2);
-  writeFileSync(arq, readFileSync(arq, 'utf8').replace(/^- Testes:.*$/m, () => linha));
+  const carimbo = `${ok ? 'passou' : 'falhou'} em ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · código ${impressao(raiz)} · \`${comando.join(' ')}\``;
+  if (!carimbar('Testes', carimbo)) return;
   sair(ok ? 'Prova carimbada na ficha.' : 'O teste falhou; a falha foi carimbada na ficha.', ok ? 0 : 1);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
