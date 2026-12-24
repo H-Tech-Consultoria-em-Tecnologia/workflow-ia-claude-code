@@ -17,15 +17,20 @@ Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha.
 3. Não preencha pela pessoa o que só ela sabe. Se ela não sabe, registre "não sabe" e diga o que isso arrisca.
 4. Para quem não programa, fale do que aparece na tela, sem nome de arquivo nem sigla.
 5. Com pressa, diga o que está pulando e o risco, em uma frase. A decisão é dela.
+6. Separe o que você viu, o que concluiu e o que não sabe. "Não sei" e "não conferi" são respostas boas.
+7. Só diga "passou", "pronto" ou "corrigi" com o comando e o resultado desta conversa. Resumo de conversa antiga não é prova: rode de novo.
+8. Escreva curto: o resultado primeiro, palavra comum, sem elogio e sem enfeite.
 
 ## Primeiro: o que ela trouxe?
 
 | Situação | Faça |
 |---|---|
 | Quer continuar, ou há frente aberta sobre o assunto | `FICHA estado` e siga do passo em que parou |
-| Quer conferir uma área | Use a skill da área: seguranca, arquitetura, ux-ui, testes, infraestrutura, observabilidade, contexto-tokens, rag ou memoria |
+| Quer conferir uma área | Use a skill da área: seguranca, arquitetura, ux-ui, testes, infraestrutura, observabilidade, codigo, contexto-tokens, rag ou memoria |
 | Quer que a IA conheça o projeto, ou uma skill para ele | Use a skill `conhecer` |
-| Só tem uma dúvida | Responda. Não abra ficha |
+| Quer escolher base, comparar opções ou saber o que há de novo | Use a skill `pesquisar` |
+| Quer melhorar um texto | Use a skill `professor` |
+| Só tem uma dúvida | Responda com a prova ou diga que não sabe. Não abra ficha |
 | Quer criar, mudar ou corrigir | Siga abaixo |
 
 ## Escolha a trilha pelo risco
@@ -49,15 +54,12 @@ Para cada passo da trilha, nesta ordem, use a skill de mesmo nome e siga o que e
 `campo` → `lembrar` → `especificar` → `delegar` → `seguranca` (só na cuidadosa, depois do código) → `provar` → `assinar` → `ensinar`
 
 - Só mude de passo quando `FICHA conferir <nome> <passo>` passar.
-- Chame também a área que o trabalho tocar: tela pede `ux-ui`; banco ou deploy pede `infraestrutura`; escolha difícil de desfazer pede `arquitetura`.
+- Chame também a área que o trabalho tocar: tela pede `ux-ui`; banco ou deploy pede `infraestrutura`; escolha difícil de desfazer pede `pesquisar` e depois `arquitetura`.
 - Se o risco aparecer no meio, suba a trilha e avise.
 
 ## Aprenda com o projeto
 
-Quando a pessoa corrigir você, ou a revisão achar um erro seu:
-
-1. Anote: `FICHA erro <assunto-curto> "<o que a IA fez de errado>"`. Use o mesmo assunto para o mesmo tipo de erro.
-2. Na segunda vez, use a skill `forjar`. Ela decide entre teste, regra do projeto, linha no `CLAUDE.md` e skill nova.
+A pessoa corrigiu você, ou a revisão achou erro seu? Anote com o mesmo assunto para o mesmo tipo de erro: `FICHA erro <assunto-curto> "<o que a IA fez de errado>"`. Na segunda vez, use a skill `forjar`.
 
 ## Só a pessoa
 

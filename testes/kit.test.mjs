@@ -141,6 +141,7 @@ const CASOS = {
   arquitetura: [{ 'decisoes/1.md': '- Decisão: a\n- Alternativa recusada: b\n- Custo de voltar atrás: c\n- Rever quando: d' }, { 'decisoes/1.md': '- Decisão: a' }],
   'ux-ui': [{ 'a.html': '<img src="a" alt="b"><button>x</button>' }, { 'a.html': '<img src="a">' }],
   testes: [{ 'a.test.js': 'assert.ok(1)' }, { 'a.test.js': 'test.only("a", () => assert.ok(1))' }],
+  codigo: [{ 'a.js': 'f(1);\ntry { g() } catch (e) { log(e) }' }, { 'a.js': 'try { g() } catch {}' }],
   infraestrutura: [{ 'OPERACAO.md': '- Voltar atrás: a\n- Backup testado em: b\n- Limite de memória: c\n- Custo por mês: d', Dockerfile: 'FROM node:26\nUSER node\n' }, { Dockerfile: 'FROM node\n' }],
   observabilidade: [{ 'MEDIR.md': '- Erro: a\n- Queda: b\n- Uso: c\n- Quem recebe o aviso: d\n- Quem olha toda semana: e', 'a.js': 'try {} catch (e) { log(e) }' }, { 'a.js': 'try {} catch (e) {}' }],
   'contexto-tokens': [{ 'CLAUDE.md': 'curto' }, { 'CLAUDE.md': 'x '.repeat(6000) }],
@@ -154,8 +155,8 @@ test('verificação de rag: conta acerto, erro e página proibida', () => {
 test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
   const pasta = new URL('../plugin/skills/', import.meta.url).pathname;
   const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
-  assert.equal(textos.length, 21);
-  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 4);
+  assert.equal(textos.length, 24);
+  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 6);
   textos.forEach((t) => assert.ok(t.split('\n').length <= 80));
   const fixo = Math.ceil(textos.map((t) => t.split('---')[1]).join('').length / 4);
   const media = Math.round(textos.join('').length / 4 / textos.length);

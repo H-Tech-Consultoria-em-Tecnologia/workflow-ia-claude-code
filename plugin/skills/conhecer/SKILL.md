@@ -43,6 +43,8 @@ Mostre à pessoa e corrija o que ela apontar.
 
 A pessoa escolhe **uma** para começar.
 
+Rode também `node "${CLAUDE_PLUGIN_ROOT}/scripts/verificar.mjs" codigo`. Versão sem suporte ou base que atrapalha vai para a skill `pesquisar`, sem ocupar vaga nas três.
+
 ## 5. Forje a escolhida
 
 Use a skill `forjar`. O retrato dá o contexto, e os commits do passo 1 são o "erro_real". Nas provas, use um caso que já deu errado de verdade. Ao terminar, ofereça a próxima.

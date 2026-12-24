@@ -14,13 +14,20 @@ A IA escreve código rápido. O difícil é saber se era o código certo, se ele
 
 ## Comece em dois minutos
 
-Você precisa do Claude Code, do git e do Node 20 ou mais novo.
+Você precisa do Claude Code, do git e do Node 22 ou mais novo.
 
 1. No Claude Code, instale: `/plugin install workflow-ia --marketplace H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code`
 2. Abra um projeto seu e escreva `/workflow-ia:fazer` com o que você quer, nas suas palavras.
 3. Não sabe por onde começar? Rode `/workflow-ia:raio-x`. Ele olha o projeto sem usar a rede.
 
-Mais dois ajudam no caminho: `/workflow-ia:conhecer` faz a IA entender o seu projeto e criar skills para ele, e `/workflow-ia:auditar` mostra o que foi feito. O resto o fluxo chama sozinho.
+O resto o fluxo chama sozinho. Quatro comandos você também pode chamar:
+
+| Comando | Para quê |
+|---|---|
+| `/workflow-ia:conhecer` | A IA entende o seu projeto e cria skills para ele |
+| `/workflow-ia:pesquisar` | Escolher a base técnica ou saber se vale adotar uma novidade |
+| `/workflow-ia:professor` | Deixar um texto verdadeiro, claro e sem cara de IA |
+| `/workflow-ia:auditar` | Ver o que foi feito e quem decidiu |
 
 ## O que acontece depois do seu pedido
 
@@ -44,7 +51,7 @@ Mais dois ajudam no caminho: `/workflow-ia:conhecer` faz a IA entender o seu pro
 | Assinar | Quem responde por isso? | A pessoa explica a mudança e aceita |
 | Ensinar | O que fica para o próximo? | Guia, lição e destino |
 
-**3. Ele chama a área certa na hora certa:** segurança, arquitetura, UX e UI, testes, infraestrutura, observabilidade, contexto e tokens, RAG e memória.
+**3. Ele chama a área certa na hora certa:** código, segurança, arquitetura, UX e UI, testes, infraestrutura, observabilidade, contexto e tokens, RAG e memória.
 
 **4. Ele retoma.** Fechou o computador? Escreva `/workflow-ia:fazer continuar`.
 
@@ -54,6 +61,7 @@ Mais dois ajudam no caminho: `/workflow-ia:conhecer` faz a IA entender o seu pro
 - **O carimbo vence.** Mudou o código, a prova anterior deixa de valer.
 - **Quem escreveu não revisa.** Um agente separado lê a mudança sem ter visto a conversa.
 - **Quem assina entende.** Antes do aceite, a pessoa explica com as palavras dela o que muda, o pior caso e como voltar. Num [estudo da Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills) com 52 programadores, quem usou IA acertou em média 50% das perguntas sobre a biblioteca que tinha acabado de usar; quem não usou, 67%.
+- **"Os testes passaram" é conferido.** Se a IA diz isso sem ter rodado, a resposta volta para ela corrigir.
 - **Produção tem dono.** Publicar, mudar servidor ou mandar dado para fora espera uma frase sua.
 - **Tudo deixa rastro.** O que a IA fez, o que foi barrado e quem decidiu ficam numa trilha que acusa alteração.
 - **Ele aprende com o seu projeto.** Erro que a IA repete vira teste, regra ou skill provada.
@@ -121,6 +129,39 @@ Rode `/workflow-ia:auditar`. Ele mostra o que a IA fez, o que foi barrado, quem 
 - A trilha fica em `.workflow-ia/trilha.jsonl`, nesta máquina, fora do commit. O aceite vai no commit, dentro da ficha.
 - Projeto que não usa o fluxo não ganha trilha.
 
+## A IA não pode só dizer que fez
+
+Um [estudo de 2026](https://arxiv.org/abs/2611.25760) leu 435 relatos de agentes de código. Em 37%, havia ao menos uma afirmação falsa ou sem prova. Aqui, no fim de cada resposta, um script sem IA compara o que foi dito com o que existe:
+
+| A IA diz | O script confere |
+|---|---|
+| "Os testes passaram" | Houve teste nesta conversa, ele não falhou e o código não mudou depois |
+| `src/conta.js:42` | O arquivo existe e tem essa linha |
+| "Está no commit abc1234" | O commit existe |
+
+Se não bate, a IA recebe a resposta de volta uma vez, para corrigir na sua frente. O caso entra na trilha.
+
+## Texto que a pessoa entende
+
+A skill `professor` começa pela verdade: afirmação sem prova sai ou vira "não conferi". Depois vem a clareza, com técnicas que a [Lei da Linguagem Simples](https://www2.camara.leg.br/legin/fed/lei/2025/lei-15263-14-novembro-2025-798293-norma-pl.html) pede aos órgãos públicos, como frase curta e palavra comum. Por fim, um script aponta vício de IA, e um agente que não viu a conversa conta o que entendeu.
+
+Este README passa pelo mesmo script a cada mudança.
+
+## Base técnica e novidades, com validade
+
+O kit traz um [radar](plugin/referencias/radar.json) de práticas e bases. Cada item tem veredito, motivo, fonte e data, e vence em até seis meses. Vencido, o fluxo pesquisa de novo em vez de repetir conselho velho.
+
+| Você vai fazer | Ponto de partida em dezembro de 2026 |
+|---|---|
+| Algo num projeto que já existe | A base que ele já tem |
+| Site e conteúdo | Astro |
+| Sistema com login e cadastro | TypeScript, Next.js 16 e PostgreSQL 18 |
+| Dados e IA | Python 3.14, FastAPI e PostgreSQL 18 |
+| Aplicativo de celular | Expo com TypeScript |
+| API que não pode cair, com quem leia Rust | Rust, Axum, SQLx e PostgreSQL 18, com teste pequeno antes |
+
+É a escolha da H.Tech, e não um ranking. Não achamos estudo que diga qual linguagem dá menos erro com IA. O que manda é quem vai manter.
+
 ## Skills feitas para o seu projeto
 
 Skill genérica repete o que a IA já sabe. Rode `/workflow-ia:conhecer`, e ele:
@@ -155,14 +196,16 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 - A trilha é sugerida por palavras e caminhos. Risco escrito de outro jeito pode escapar; por isso a pessoa confirma.
 - A quebra de propósito testa até seis linhas de um arquivo. Ela mostra teste fraco, mas não prova que o teste é completo.
 - O revisor também é uma IA. Ele erra e deixa passar.
+- A conferência da resposta pega poucos tipos de afirmação. Causa, número, link e explicação errados passam por ela. Se a IA trabalhou em outra pasta, arquivo e commit não são conferidos. Teste rodado por um comando com outro nome pode gerar aviso à toa.
+- O script de texto procura vícios conhecidos em português. Texto limpo pode ser falso, e ele não diz quem escreveu.
 - O histórico só ajuda se os commits dizem quando é conserto (`fix:`, `corrige`). Arquivo muito consertado pode ser só arquivo muito usado.
 - As verificações acham sinais. Zero achado não prova que está bom.
-- Foi testado só no Linux. Não foi testado no Mac, no Windows, no Codex nem no Cursor.
+- Foi testado só no Linux, com Node 22 e 26. Não foi testado no Mac, no Windows, no Codex nem no Cursor.
 - É uma versão nova. Os testes são automáticos e em sessões nossas; ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
 
 ## Quanto pesa
 
-As descrições que entram em toda conversa somam cerca de 1232 tokens. Uma skill inteira tem, em média, 401 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
+As descrições que entram em toda conversa somam cerca de 1442 tokens. Uma skill inteira tem, em média, 425 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
 
 ## Perguntas comuns
 

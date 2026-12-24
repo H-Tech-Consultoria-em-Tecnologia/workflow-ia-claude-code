@@ -17,7 +17,7 @@ user-invocable: false
 | Cara de errar: dinheiro, permissão, migração | Grande |
 
 4. Escreva o teste e rode. Ele precisa falhar pelo motivo certo. Cole a linha do erro em "Falhou antes".
-5. Só então escreva o código. Se o teste parecer errado, pergunte; não o afrouxe.
+5. Só então escreva o código, com a skill `codigo`. Se o teste parecer errado, pergunte; não o afrouxe.
 
 Para outro agente, entregue quatro coisas: a ficha, os arquivos certos, o que já foi descartado e o formato da resposta.
 

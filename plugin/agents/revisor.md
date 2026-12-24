@@ -16,6 +16,7 @@ Responda, com arquivo e linha:
 2. **O que quebra na segunda vez, com outra pessoa, com valor vazio e com a rede caindo?**
 3. **O que a mudança faz e a ficha não pediu?**
 4. **O que a pessoa perde se isso falhar em silêncio?**
+5. **O que a ficha afirma é verdade?** Abra cada arquivo e número citado. Afirmação falsa sobre resultado entra em "Impede".
 
 Separe em duas listas:
 

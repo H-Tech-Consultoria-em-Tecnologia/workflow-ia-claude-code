@@ -13,7 +13,7 @@ Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/verificar.mjs" arquitetura`. O script 
 ## Depois, o que só se vê pensando
 
 1. Escreva a decisão em `decisoes/AAAA-MM-DD-nome.md` com quatro linhas: `- Decisão:`, `- Alternativa recusada:`, `- Custo de voltar atrás:` e `- Rever quando:`.
-2. Inclua sempre a alternativa de não fazer nada.
+2. Inclua sempre a alternativa de não fazer nada. Para comparar opções na fonte, use a skill `pesquisar`.
 3. Prefira o que o time já opera. Peça nova precisa de dono e de quem a conserte de madrugada.
 4. Uma regra de negócio mora num lugar só. Tela, rota e ferramenta da IA chamam a mesma função.
 5. Para toda tarefa agendada, responda: se falhar hoje, quem refaz amanhã? Rodar duas vezes estraga algo?

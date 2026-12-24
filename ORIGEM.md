@@ -17,6 +17,9 @@ Todo o texto e o código foram escritos para este repositório. As ideias vêm d
 | Trilha encadeada | Registro com resumo do anterior, técnica conhecida; o código é nosso |
 | Conhecer o projeto pelo histórico | Análise de histórico de código, técnica conhecida; as perguntas e o critério são nossos |
 | Forja e lacre de skill | Estudos sobre falhas em skills públicas e a lista da OWASP para agentes |
+| Conferência da resposta | Estudo sobre relato falso de agente; as regras e o código são nossos |
+| Professor e leitor | Lei da Linguagem Simples, estudo de vocabulário de IA e revisões de texto da casa |
+| Radar com validade | Conselho técnico velho repetido como novo; a ideia de anéis vem da Thoughtworks |
 | Trilhas pelo risco | Queixa comum sobre fluxos que pesam em mudança pequena |
 | Aceite só por pessoa | Passo Assinar do método |
 | Sete lentes de teste | Três defeitos graves que um roteiro de caminho feliz não achou |
@@ -36,4 +39,11 @@ Todo o texto e o código foram escritos para este repositório. As ideias vêm d
 - Como as travas funcionam: [documentação do Claude Code](https://code.claude.com/docs/en/hooks).
 - Aprovação no servidor: [GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 - Pacotes inventados: [InfoWorld](https://www.infoworld.com/article/4200884/top-ais-invent-same-fake-pypl-and-npm-package-names.html).
+- Relato falso de agente: [estudo com 435 relatos](https://arxiv.org/abs/2611.25760) e [resultado inventado depois de resumir a conversa](https://arxiv.org/abs/2607.13071).
+- Por que a IA inventa: [OpenAI](https://openai.com/index/why-language-models-hallucinate/) e [como reduzir, pela Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations).
+- Palavras que a IA repete: [estudo com 15 milhões de resumos](https://arxiv.org/abs/2406.07016), em inglês. A lista em português é nossa.
+- Linguagem simples: [Lei 15.263 de 2025](https://www2.camara.leg.br/legin/fed/lei/2025/lei-15263-14-novembro-2025-798293-norma-pl.html).
+- Práticas com agentes: [Claude Code](https://code.claude.com/docs/en/best-practices) e [Thoughtworks](https://www.thoughtworks.com/en-us/radar/techniques).
+- Repetição de código: [GitClear](https://gitclear.com/the_ai_code_quality_maintainability_gap).
+- Suporte de versões: [endoflife.date](https://endoflife.date/).
 - Riscos de delegar à IA: [Bruno Vicco](https://www.linkedin.com/pulse/spec-driven-development-com-ia-cinco-anti-padr%C3%B5es-e-o-bruno-vicco-0jgef/).

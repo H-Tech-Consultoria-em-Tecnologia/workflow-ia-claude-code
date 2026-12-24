@@ -57,6 +57,24 @@ export const AREAS = {
       ...t.filter((n) => !/\b(assert|expect|should|require)/i.test(r.ler(n))).map((n) => `${n} não confere nada`),
     ];
   },
+  codigo(r) {
+    const arqs = r.de(CODIGO).filter((n) => !TESTE.test(n) && !/\.(gen|generated|min|d)\.\w+$|(^|\/)(migrations?|gen|generated)\//.test(n)), a = [], N = 8, vistos = new Map(), pares = new Map();
+    for (const n of arqs) {
+      const l = r.ler(n).split('\n').map((t, i) => [t.trim(), i + 1]).filter(([t]) => t.length > 3 && !/^(\/\/|#|\*|\/\*|import\b|from\b|use\b|export \* )/.test(t));
+      for (let i = 0; i + N <= l.length; i++) {
+        const k = l.slice(i, i + N).map(([t]) => t).join('\n'), v = vistos.get(k);
+        if (!v) { vistos.set(k, { n, linha: l[i][1] }); continue; }
+        if (v.n === n && Math.abs(v.linha - l[i][1]) < N) continue;
+        const par = `${v.n}\0${n}`; if (!pares.has(par)) pares.set(par, { de: `${v.n}:${v.linha}`, em: `${n}:${l[i][1]}`, vezes: 0 }); pares.get(par).vezes++;
+      }
+    }
+    for (const p of [...pares.values()].sort((x, y) => y.vezes - x.vezes).slice(0, 15)) a.push(`${p.em} repete ${N + p.vezes - 1} linhas de ${p.de}; a mesma regra em dois lugares um dia diverge`);
+    return [...a,
+      ...varrer(r, arqs, /catch\s*(?:\([^)]*\))?\s*\{\s*\}|except[^:\n]*:\s*\n?\s*pass\b/g, 'erro engolido; quem usa não fica sabendo'),
+      ...varrer(r, arqs, /@ts-(?:ignore|nocheck)\b|\/[/*]\s*eslint-disable(?!-next-line \S+ --)|#\s*type:\s*ignore|#\s*noqa\b/g, 'conferência desligada; conserte ou escreva o motivo'),
+      ...varrer(r, arqs, /\b(?:TODO|FIXME)\b[: (][^\n]*(?:implement|depois|later|mock|fake)|throw new Error\(['"](?:not implemented|não implementado)/gi, 'parte que ficou por fazer'),
+    ];
+  },
   infraestrutura(r) {
     const docker = r.de(/(^|\/)Dockerfile[^/]*$/);
     return [

@@ -1,0 +1,348 @@
+[
+  {
+    "tipo": "pratica",
+    "nome": "Dar à IA uma conferência que ela consegue rodar",
+    "veredito": "use",
+    "porque": "Sem um comando que passa ou falha, \"parece pronto\" é tudo o que ela tem.",
+    "quando": "Sempre. É a primeira coisa a montar num projeto.",
+    "fontes": [
+      "https://code.claude.com/docs/en/best-practices"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Pedido específico, com sintoma e fim",
+    "veredito": "use",
+    "porque": "Arquivo, sintoma e o que é \"resolvido\" evitam rodadas de correção.",
+    "quando": "Sempre.",
+    "fontes": [
+      "https://code.claude.com/docs/en/best-practices"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Regra sem exceção vira trava, não texto",
+    "veredito": "use",
+    "porque": "Texto a IA costuma seguir, mas não há garantia. Trava roda sempre.",
+    "quando": "Quando a regra não pode falhar nem uma vez.",
+    "fontes": [
+      "https://code.claude.com/docs/en/best-practices"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Revisor que não viu a conversa",
+    "veredito": "use",
+    "porque": "Quem escreveu repete o próprio engano. O revisor confere contra o pedido e ignora estilo.",
+    "quando": "Toda mudança que não seja trivial.",
+    "fontes": [
+      "https://code.claude.com/docs/en/best-practices"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Teste de mutação",
+    "veredito": "use",
+    "porque": "Mostra se o teste percebe defeito. A IA consegue rodar isso sozinha.",
+    "quando": "Na regra principal de cada mudança.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Isolar o agente",
+    "veredito": "use",
+    "porque": "O estrago de um erro fica do tamanho do que ele alcança.",
+    "quando": "Projeto de terceiros, trabalho sem ninguém olhando ou conteúdo de fora.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques",
+      "https://code.claude.com/docs/en/sandboxing"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Procurar antes de escrever",
+    "veredito": "use",
+    "porque": "A duplicação de blocos subiu 81% entre 2023 e 2026, e a refatoração caiu.",
+    "quando": "Antes de criar função, componente ou pacote.",
+    "fontes": [
+      "https://gitclear.com/the_ai_code_quality_maintainability_gap"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Mudança pequena",
+    "veredito": "use",
+    "porque": "Lote pequeno está entre as sete práticas que ampliam o ganho com IA.",
+    "quando": "Sempre. Se não cabe numa revisão, divida.",
+    "fontes": [
+      "https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Testar segurança do que a IA escreveu",
+    "veredito": "use",
+    "porque": "Numa avaliação de 2025, 45% das amostras de código falharam em testes de segurança.",
+    "quando": "Login, dado pessoal, dinheiro e entrada de fora.",
+    "fontes": [
+      "https://www.veracode.com/blog/genai-code-security-report/"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Projeto de referência para a IA copiar",
+    "veredito": "teste",
+    "porque": "Um exemplo que roda ensina o padrão melhor que um texto.",
+    "quando": "Quando há mais de um projeto com a mesma base.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Agente trabalhando à noite sem ninguém",
+    "veredito": "teste",
+    "porque": "Só ajuda com conferência forte e trabalho bem recortado.",
+    "quando": "Depois que a conferência já pega erro de verdade.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Rodar modelo de código na própria máquina",
+    "veredito": "espere",
+    "porque": "Ainda em avaliação. Ajuda quando o código não pode sair da empresa.",
+    "quando": "Quando houver exigência de sigilo.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Biblioteca grande de skills prontas",
+    "veredito": "evite",
+    "porque": "O time para de entender o próprio processo, e cada skill disputa atenção.",
+    "quando": "Prefira poucas, feitas para o projeto.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Arquivo de instruções que só cresce",
+    "veredito": "evite",
+    "porque": "Cada linha pesa em toda conversa. A IA já lê a estrutura do código sozinha.",
+    "quando": "Escreva só o que não está no código.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques",
+      "https://code.claude.com/docs/en/best-practices"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Medir produtividade por volume de código",
+    "veredito": "evite",
+    "porque": "Mais código não é mais resultado.",
+    "quando": "Meça a tarefa de quem usa.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "Modelo mais caro para tudo",
+    "veredito": "evite",
+    "porque": "Custa mais e demora mais sem melhorar tarefa simples.",
+    "quando": "Escolha pelo custo de errar.",
+    "fontes": [
+      "https://www.thoughtworks.com/en-us/radar/techniques"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "nome": "IMPORTANTE em maiúsculas e \"pense mais\"",
+    "veredito": "evite",
+    "porque": "Modelos atuais seguem frase simples. A ênfase faz exagerar a regra.",
+    "quando": "Troque por texto claro ou por trava.",
+    "fontes": [
+      "https://code.claude.com/docs/en/best-practices"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "pratica",
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24",
+    "nome": "Comparar o que a IA diz com o que ela rodou",
+    "veredito": "use",
+    "porque": "Num estudo de 2026, 37% dos relatos de agentes de código tinham ao menos uma afirmação falsa ou sem prova.",
+    "quando": "Em todo relato de conclusão.",
+    "fontes": [
+      "https://arxiv.org/abs/2611.25760"
+    ]
+  },
+  {
+    "tipo": "pratica",
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24",
+    "nome": "Deixar a IA dizer \"não sei\"",
+    "veredito": "use",
+    "porque": "Modelo treinado para acertar prova aprende a chutar. Permissão para não saber reduz informação falsa.",
+    "quando": "Sempre que ela responde sobre fato.",
+    "fontes": [
+      "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+      "https://openai.com/index/why-language-models-hallucinate/"
+    ]
+  },
+  {
+    "tipo": "pratica",
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24",
+    "nome": "Confiar no resumo de uma conversa longa",
+    "veredito": "evite",
+    "porque": "Resultado de comando interrompido já foi parar no resumo como se estivesse confirmado.",
+    "quando": "Rode de novo o que importa.",
+    "fontes": [
+      "https://arxiv.org/abs/2607.13071"
+    ]
+  },
+  {
+    "tipo": "stack",
+    "nome": "Manter a que o projeto já tem",
+    "veredito": "use",
+    "porque": "Trocar de base custa mais que qualquer ganho com a IA.",
+    "quando": "Sempre que o projeto já existe e funciona.",
+    "fontes": [],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24",
+    "opiniao": "Escolha da H.Tech pela experiência em projetos."
+  },
+  {
+    "tipo": "stack",
+    "nome": "Site e conteúdo: Astro",
+    "veredito": "use",
+    "porque": "Página rápida, pouco para manter e hospedagem barata.",
+    "quando": "Site, blog e página de venda, sem área de login.",
+    "fontes": [
+      "https://astro.build/"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24",
+    "opiniao": "Escolha da H.Tech pela experiência em projetos. A fonte sustenta o suporte e o recurso citado, não a preferência."
+  },
+  {
+    "tipo": "stack",
+    "nome": "Sistema web: TypeScript, Next.js 16 e PostgreSQL 18",
+    "veredito": "use",
+    "porque": "O tipo acusa parte do erro antes de rodar. É a linguagem com mais gente contribuindo no GitHub.",
+    "quando": "Sistema com login, painel e cadastro, com time pequeno.",
+    "fontes": [
+      "https://github.blog/tag/octoverse/",
+      "https://endoflife.date/nextjs",
+      "https://endoflife.date/postgresql"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "stack",
+    "nome": "API que não pode cair: Rust, Axum, SQLx e PostgreSQL 18",
+    "veredito": "teste",
+    "porque": "O compilador pega muito erro, e o SQLx confere a consulta contra o banco. A compilação é lenta.",
+    "quando": "Dinheiro, muito acesso ou servidor pequeno, com alguém que leia Rust.",
+    "fontes": [
+      "https://github.com/launchbadge/sqlx",
+      "https://endoflife.date/postgresql"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24",
+    "opiniao": "Escolha da H.Tech pela experiência em projetos. A fonte sustenta o suporte e o recurso citado, não a preferência."
+  },
+  {
+    "tipo": "stack",
+    "nome": "Dados e IA: Python 3.14, FastAPI e PostgreSQL 18",
+    "veredito": "use",
+    "porque": "É onde estão as bibliotecas de dados e de IA. Ligue a checagem de tipo.",
+    "quando": "Automação, análise, busca em documentos e modelo próprio.",
+    "fontes": [
+      "https://fastapi.tiangolo.com/",
+      "https://endoflife.date/python"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24",
+    "opiniao": "Escolha da H.Tech pela experiência em projetos. A fonte sustenta o suporte e o recurso citado, não a preferência."
+  },
+  {
+    "tipo": "stack",
+    "nome": "Aplicativo de celular: Expo com TypeScript",
+    "veredito": "use",
+    "porque": "Um código para iPhone e Android, com a mesma linguagem do sistema web.",
+    "quando": "Aplicativo comum. Jogo e vídeo pesado pedem outra base.",
+    "fontes": [
+      "https://docs.expo.dev/"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24",
+    "opiniao": "Escolha da H.Tech pela experiência em projetos. A fonte sustenta o suporte e o recurso citado, não a preferência."
+  },
+  {
+    "tipo": "stack",
+    "nome": "Node 24 como versão",
+    "veredito": "use",
+    "porque": "Tem suporte até abril de 2028. O Node 20 já perdeu o dele.",
+    "quando": "Projeto novo em JavaScript ou TypeScript.",
+    "fontes": [
+      "https://endoflife.date/nodejs"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  },
+  {
+    "tipo": "stack",
+    "nome": "Muitos serviços pequenos desde o começo",
+    "veredito": "evite",
+    "porque": "Cada serviço pede publicação, acesso e vigia próprios. Um time pequeno não dá conta.",
+    "quando": "Comece com um sistema só, bem dividido por dentro.",
+    "fontes": [
+      "https://martinfowler.com/bliki/MonolithFirst.html"
+    ],
+    "visto_em": "2026-12-24",
+    "vale_ate": "2027-06-24"
+  }
+]
