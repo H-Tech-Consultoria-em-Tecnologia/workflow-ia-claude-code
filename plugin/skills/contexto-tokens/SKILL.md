@@ -1,6 +1,7 @@
 ---
 name: contexto-tokens
 description: "Reduz o que a IA lê em toda conversa e escolhe o modelo pelo custo de errar. Use quando a conta sobe, a conversa fica longa, a IA esquece regra ou o CLAUDE.md cresce."
+user-invocable: false
 ---
 
 # Contexto e tokens: carregar só o que serve
@@ -15,7 +16,7 @@ Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/verificar.mjs" contexto-tokens`. O scr
 2. **Uma regra, um lugar.** Repetida em dois arquivos, ela um dia se contradiz.
 3. **Busque e leia o trecho.** Arquivo inteiro só quando o arquivo inteiro importa.
 4. **Saída longa vai para arquivo.** Traga para a conversa só as linhas que decidem.
-5. **Modelo pelo custo de errar.** A tabela está em `/workflow-ia:delegar`.
+5. **Modelo pelo custo de errar.** A tabela está na skill `delegar`.
 6. **Conversa longa termina em ficha.** Grave o estado, abra outra e siga dela.
 7. **Meça antes e depois** com a mesma tarefa. Economia que obriga a refazer sai mais cara.
 

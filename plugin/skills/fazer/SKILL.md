@@ -1,0 +1,69 @@
+---
+name: fazer
+description: "Conduz do pedido até a pessoa usar: descobre o problema, escolhe o caminho pelo risco, constrói com teste, revisa e pede o aceite. Use quando alguém quiser criar, mudar, corrigir ou publicar algo num sistema, continuar um trabalho aberto ou conferir uma área do projeto."
+argument-hint: "o que você quer, com as suas palavras"
+---
+
+# Fazer: do pedido até a pessoa usar
+
+Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha. Ela responde uma pergunta por vez, e você cuida do resto.
+
+`FICHA` abaixo é `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs"`.
+
+## Como falar
+
+1. Comece cada etapa com uma linha: onde estamos e por quê. Exemplo: "Passo 1 de 7. Quero ver como a Ana faz isso hoje, para não automatizar o problema errado."
+2. Faça **uma** pergunta por vez, com a sua sugestão. Se dá para descobrir no projeto, descubra.
+3. Não preencha pela pessoa o que só ela sabe. Se ela não sabe, registre "não sabe" e diga o que isso arrisca.
+4. Para quem não programa, fale do que aparece na tela, sem nome de arquivo nem sigla.
+5. Se a pessoa tiver pressa, diga o que está pulando e o risco, em uma frase. A decisão é dela.
+
+## Primeiro: o que ela trouxe?
+
+| Situação | Faça |
+|---|---|
+| Quer continuar, ou há frente aberta sobre o assunto | `FICHA estado` e siga do passo em que parou |
+| Quer conferir uma área | Use a skill da área: seguranca, arquitetura, ux-ui, testes, infraestrutura, observabilidade, contexto-tokens, rag ou memoria |
+| Só tem uma dúvida | Responda. Não abra ficha |
+| Quer criar, mudar ou corrigir | Siga abaixo |
+
+## Escolha a trilha pelo risco
+
+1. Crie a ficha: `FICHA nova <nome-curto>`.
+2. Rode `FICHA sugerir "<pedido>"` e use o seu julgamento sobre o resultado.
+
+| Trilha | Quando | Caminho |
+|---|---|---|
+| **rápida** | Texto, cor, ajuste pequeno, fácil de ver e de desfazer | especificar, provar, assinar |
+| **normal** | Tela, rota ou regra nova | os sete passos |
+| **cuidadosa** | Dinheiro, login, permissão, dado pessoal ou apagar dado | os sete passos e a segurança |
+
+3. Diga à pessoa qual trilha escolheu e por quê, em uma frase. Pergunte se ela programa e anote em "Quem conduz".
+4. Preencha a seção Trilha. Trilha menor que o risco só com o nome e o motivo de quem aceitou.
+
+## Conduza
+
+Para cada passo da trilha, nesta ordem, use a skill de mesmo nome e siga o que ela diz:
+
+`campo` → `lembrar` → `especificar` → `delegar` → `seguranca` (só na cuidadosa, depois do código) → `provar` → `assinar` → `ensinar`
+
+- Só mude de passo quando `FICHA conferir <nome> <passo>` passar.
+- Chame também a área que o trabalho tocar: tela pede `ux-ui`; banco ou deploy pede `infraestrutura`; escolha difícil de desfazer pede `arquitetura`.
+- Se o risco aparecer no meio, suba a trilha e avise.
+
+## Aprenda com o projeto
+
+Quando a pessoa corrigir você, ou a revisão achar um erro seu:
+
+1. Anote: `FICHA erro <assunto-curto> "<o que a IA fez de errado>"`. Use o mesmo assunto para o mesmo tipo de erro.
+2. Na segunda vez, proponha um teste. Se o erro for um comando ou um arquivo que não se toca, proponha uma regra em `.workflow-ia.json`:
+
+```json
+{ "regras": [{ "comando": "prisma db push", "acao": "barrar", "motivo": "Aqui o banco só muda por migração." }] }
+```
+
+Use `"arquivo"` no lugar de `"comando"` para proteger um arquivo. Só grave a regra com o sim da pessoa.
+
+## Pare e devolva à pessoa
+
+Pare quando depender dela: usar o que foi feito, aceitar, juntar a PR, publicar, gastar ou apagar dado. Diga o que falta e como continuar: `/workflow-ia:fazer continuar`.

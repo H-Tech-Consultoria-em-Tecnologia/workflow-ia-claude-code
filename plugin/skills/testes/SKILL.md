@@ -1,6 +1,7 @@
 ---
 name: testes
 description: "Monta casos fora do caminho feliz com sete lentes e acha teste desligado ou que não confere nada. Use ao testar uma tela, revisar uma suíte ou investigar um defeito que passou."
+user-invocable: false
 ---
 
 # Testes: o defeito não mora no caminho feliz

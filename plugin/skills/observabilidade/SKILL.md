@@ -1,6 +1,7 @@
 ---
 name: observabilidade
 description: "Define erro, queda e uso, com dono e aviso, antes de publicar. Use ao preparar lançamento, criar rotina agendada ou quando alguém perguntar se estão usando."
+user-invocable: false
 ---
 
 # Observabilidade: saber antes do cliente

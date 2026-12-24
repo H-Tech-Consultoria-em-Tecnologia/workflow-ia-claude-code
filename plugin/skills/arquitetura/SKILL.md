@@ -1,6 +1,7 @@
 ---
 name: arquitetura
 description: "Registra decisão difícil de desfazer, com a alternativa recusada e o custo de voltar atrás. Use ao escolher tecnologia, banco, fronteira entre módulos, fila ou serviço externo."
+user-invocable: false
 ---
 
 # Arquitetura: decidir sabendo como voltar

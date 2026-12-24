@@ -1,6 +1,7 @@
 ---
 name: infraestrutura
 description: "Confere volta, backup testado, limite de memória, imagem fixa e custo antes de publicar. Use antes de deploy, ao criar servidor, contêiner, banco ou volume."
+user-invocable: false
 ---
 
 # Infraestrutura: publicar sabendo voltar

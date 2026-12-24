@@ -1,6 +1,7 @@
 ---
 name: lembrar
 description: "Segundo passo. Procura o que já foi decidido, construído ou tentado antes de propor algo novo. Use depois do campo e sempre que alguém disser que isso já foi feito."
+user-invocable: false
 ---
 
 # Lembrar: procurar antes de criar
@@ -15,4 +16,3 @@ description: "Segundo passo. Procura o que já foi decidido, construído ou tent
 
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs" conferir <nome> lembrar` sem erro. Se parar, mostre à pessoa o que falta, com as palavras do script. Não preencha a ficha com suposição.
 
-Depois: `/workflow-ia:especificar`.

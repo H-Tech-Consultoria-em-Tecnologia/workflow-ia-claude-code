@@ -1,6 +1,7 @@
 ---
 name: ux-ui
 description: "Confere tela com dado ruim, tela pequena, teclado e perda do que foi digitado. Use ao criar ou mudar tela, formulário, lista, janela ou mensagem de erro."
+user-invocable: false
 ---
 
 # UX e UI: a tela no pior dia

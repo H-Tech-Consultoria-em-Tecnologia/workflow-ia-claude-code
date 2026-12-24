@@ -4,8 +4,9 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { julgarComando, julgarEdicao, separar } from '../plugin/hooks/guarda.mjs';
-import { conferir, impressao } from '../plugin/scripts/ficha.mjs';
+import { julgarComando, julgarEdicao, pacotesNovos, separar } from '../plugin/hooks/guarda.mjs';
+import { TRILHAS, conferir, impressao, sinaisDeRisco } from '../plugin/scripts/ficha.mjs';
+import { quebrar } from '../plugin/scripts/quebrar.mjs';
 import { examinar, relatorio } from '../plugin/scripts/raio-x.mjs';
 import { AREAS, abrir, medirBusca } from '../plugin/scripts/verificar.mjs';
 
@@ -64,7 +65,8 @@ test('ficha: percorre os sete passos e a prova vence quando o código muda', () 
   const arq = join(r, 'frentes/caixa.md');
   const troca = (p) => { let t = readFileSync(arq, 'utf8'); for (const [k, v] of Object.entries(p)) { assert.ok(t.includes(`- ${k}:`), k); t = t.replace(new RegExp(`^- ${k.replace(/[()]/g, '\\$&')}:.*$`, 'm'), () => `- ${k}: ${v}`); } writeFileSync(arq, t); };
   const para = () => conferir(readFileSync(arq, 'utf8'), r)?.passo ?? 'fim';
-  assert.equal(para(), 'campo');
+  assert.equal(para(), 'trilha');
+  troca({ Escolha: 'normal', Motivo: 'regra nova' }); assert.equal(para(), 'campo');
   troca({ Pessoa: 'Ana', Tarefa: 'fechar o caixa', 'Número de hoje': '40 min', 'Como foi medido': 'relógio' }); assert.equal(para(), 'lembrar');
   troca({ Reaproveita: 'nada encontrado em memoria/' }); assert.equal(para(), 'especificar');
   troca({ Problema: 'demora', Fim: '2027-02-30', 'Número-alvo': '10 min', 'Fica fora': 'nota fiscal', 'Perguntas abertas': 'nenhuma', R1: 'soma certa' }); assert.equal(para(), 'especificar');
@@ -72,8 +74,13 @@ test('ficha: percorre os sete passos e a prova vence quando o código muda', () 
   troca({ 'P1 (R1)': 'somar · modelo: médio · teste: soma.test.js', 'Falhou antes': 'esperava 2, veio 1' }); assert.equal(para(), 'provar');
   assert.equal(f('rodar', 'caixa', '--', 'false').status, 1);
   assert.equal(f('rodar', 'caixa', '--', 'true').status, 0);
+  assert.match(conferir(readFileSync(arq, 'utf8'), r).erros.join(), /quebra de propósito.*quem não escreveu/s);
+  assert.equal(f('quebrar', 'caixa', 'soma.js', '--', 'true').status, 1);
+  troca({ 'Quebra explicada': 'não há condição no arquivo' });
+  assert.equal(f('revisar', 'caixa', 'volta', 'soma errada').status, 0); assert.match(conferir(readFileSync(arq, 'utf8'), r).erros.join(), /devolveu/);
+  assert.equal(f('revisar', 'caixa', 'aprovada', 'conferi R1').status, 0);
   troca({ 'Concluiu sem ajuda': 'sim', 'Número depois': '9 min' }); assert.equal(para(), 'assinar');
-  troca({ 'Aceito por': 'Claude', Data: '2027-02-10' }); assert.equal(para(), 'assinar');
+  troca({ 'Aceito por': 'Claude', Data: '2027-02-10', 'Muda para quem usa': 'soma sozinho', 'Pior caso': 'avisa o pedido', 'Como volta': 'usa o caderno' }); assert.equal(para(), 'assinar');
   troca({ 'Aceito por': 'Ana' }); assert.equal(para(), 'ensinar');
   troca({ Guia: 'guia.md', 'Lição': 'medir antes', Destino: 'ficou no projeto' }); assert.equal(para(), 'fim');
   const antes = impressao(r); por(r, { 'soma.js': '2' }); assert.notEqual(impressao(r), antes); assert.equal(para(), 'provar');
@@ -86,6 +93,46 @@ test('raio-x: nunca dá Bem só pela presença de teste ou de guarda', () => {
   const cheio = examinar(versionar(repo({ 'a.test.js': 'x', '.env': 'A=1', 'b.js': CHAVE })), casa);
   assert.equal(cheio[1].resultado, 'Não deu para ver'); assert.equal(cheio[2].resultado, 'Não deu para ver'); assert.equal(cheio[3].resultado, 'Atenção');
   assert.ok(!relatorio(cheio).includes(CHAVE)); assert.equal(examinar(casa, casa), null);
+});
+test('trilha: a rápida é curta e o risco obriga a cuidadosa', () => {
+  const r = repo({ 'a.txt': 'a' });
+  const base = (escolha, r1, extra = '') => `## Trilha\n- Escolha: ${escolha}\n- Motivo: x\n${extra}## Especificar\n- Problema: texto\n- Fica fora: resto\n- R1: ${r1}\n`;
+  assert.equal(conferir(base('rápida', 'muda o título'), r, 'especificar'), null);
+  assert.equal(conferir(base('rápida', 'muda o título'), r).passo, 'provar');
+  assert.match(conferir(base('rápida', 'muda a cobrança do cartão'), r, 'especificar').erros[0], /cobrança, cartão/);
+  assert.equal(conferir(base('rápida', 'muda a cobrança', '- Trilha menor aceita por: Ana, só o texto\n'), r, 'especificar'), null);
+  por(r, { 'src/auth/x.js': '1' }); assert.equal(conferir(base('rápida', 'muda o título'), r, 'especificar').passo, 'trilha');
+  assert.deepEqual(sinaisDeRisco('quero que o cliente remarque o horário e pague a taxa'), ['pague', 'taxa']);
+  assert.deepEqual(sinaisDeRisco('a pagina cobre a lista e mostra a página'), []);
+  assert.deepEqual(sinaisDeRisco('administrar o tokenizador e a experiência'), ['administrar']);
+  const cuidadosa = `## Trilha\n- Escolha: cuidadosa\n- Motivo: x\n`;
+  assert.ok(TRILHAS.cuidadosa.includes('seguranca') && !TRILHAS.normal.includes('seguranca')); assert.equal(conferir(cuidadosa, r).passo, 'campo');
+});
+test('quebra de propósito: separa teste forte de teste fraco e devolve o arquivo', () => {
+  const cod = 'export const maior = (a) => {\n  if (a >= 18) return true;\n  return false;\n};\n';
+  const r = repo({ 'm.mjs': cod, 'forte.mjs': "import a from 'node:assert';import { maior } from './m.mjs';a.equal(maior(18), true);a.equal(maior(17), false);", 'fraco.mjs': "import { maior } from './m.mjs';maior(18);" });
+  const forte = quebrar(r, 'm.mjs', ['node', 'forte.mjs']); assert.ok(forte.total >= 2); assert.deepEqual(forte.passaram, []);
+  const fraco = quebrar(r, 'm.mjs', ['node', 'fraco.mjs']); assert.equal(fraco.passaram.length, fraco.total);
+  assert.equal(readFileSync(join(r, 'm.mjs'), 'utf8'), cod);
+  assert.throws(() => quebrar(r, '../x', ['true'])); assert.throws(() => quebrar(r, 'm.mjs', ['false']), /já falha/);
+  por(r, { 'm.mjs.antes-da-quebra': cod }); assert.throws(() => quebrar(r, 'm.mjs', ['true']), /interrompida/);
+});
+test('guarda: pacote novo pergunta, pacote do projeto passa', () => {
+  const o = { conhecidos: '{"dependencies":{"react":"1"}}' };
+  for (const c of ['npm install react-codeshift', 'pnpm add -D xpto', 'pip install abc==1.0', 'python -m pip install abc', 'uv pip install abc', 'cargo add xpto', 'npm i @a/b@1']) assert.equal(d(c, o), 'ask', c);
+  for (const c of ['npm install', 'npm ci', 'npm install react@19', 'pip install -r requirements.txt', 'pip install -e .', 'npm run add', 'cargo build']) assert.equal(d(c, o), 'passa', c);
+  assert.deepEqual(pacotesNovos(['npm', 'i', '@a/b@1']), ['@a/b']);
+});
+test('o fluxo aprende: erro repetido pede regra, e a regra vale na guarda', () => {
+  const r = repo(); const f = (...a) => spawnSync('node', [S('scripts/ficha.mjs'), ...a], { cwd: r, encoding: 'utf8' });
+  assert.match(f('erro', 'banco', 'mudou a tabela direto').stdout, /Anotado/); assert.match(f('erro', 'banco', 'de novo').stdout, /2ª vez/);
+  por(r, { '.workflow-ia.json': JSON.stringify({ regras: [{ comando: '(' }, { comando: 'db push', acao: 'barrar', motivo: 'Só por migração.' }, { arquivo: 'gerado\\.js$', motivo: 'Arquivo gerado.' }] }) });
+  const g = (tool_name, tool_input) => spawnSync('node', [S('hooks/guarda.mjs')], { input: JSON.stringify({ tool_name, cwd: r, tool_input }), encoding: 'utf8' }).stdout;
+  assert.match(g('Bash', { command: 'npx prisma db push' }), /"deny".*Só por migração/); assert.match(g('Write', { file_path: join(r, 'gerado.js'), content: 'x' }), /"ask".*gerado/); assert.equal(g('Bash', { command: 'ls' }), '');
+});
+test('começo da conversa: só fala quando há frente aberta', () => {
+  const r = repo(); const h = () => spawnSync('node', [S('hooks/retomar.mjs')], { cwd: r, env: { ...process.env, CLAUDE_PROJECT_DIR: r }, encoding: 'utf8' }).stdout;
+  assert.equal(h(), ''); por(r, { 'frentes/caixa.md': '- Aceito por:\n- Data:' }); assert.match(h(), /caixa/); por(r, { 'frentes/caixa.md': '- Aceito por: Ana' }); assert.equal(h(), '');
 });
 const CASOS = {
   seguranca: [{ 'a.js': 'x', '.env.example': 'A=' }, { 'a.js': CHAVE }],
@@ -105,7 +152,8 @@ test('verificação de rag: conta acerto, erro e página proibida', () => {
 test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
   const pasta = new URL('../plugin/skills/', import.meta.url).pathname;
   const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
-  assert.equal(textos.length, 17);
+  assert.equal(textos.length, 18);
+  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 2);
   textos.forEach((t) => assert.ok(t.split('\n').length <= 80));
   const fixo = Math.ceil(textos.map((t) => t.split('---')[1]).join('').length / 4);
   const media = Math.round(textos.join('').length / 4 / textos.length);

@@ -1,6 +1,7 @@
 ---
 name: especificar
 description: "Terceiro passo. Escreve em uma página o problema, a data de fim, o número-alvo, os resultados e o que fica fora. Use antes de escrever código."
+user-invocable: false
 ---
 
 # Especificar: uma página que dá para cobrar
@@ -18,4 +19,3 @@ Mostre a página pronta e peça a leitura. Se ela não couber numa tela, há mai
 
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs" conferir <nome> especificar` sem erro. Se parar, mostre à pessoa o que falta, com as palavras do script. Não preencha a ficha com suposição.
 
-Depois: `/workflow-ia:delegar`.

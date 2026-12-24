@@ -1,6 +1,7 @@
 ---
 name: memoria
 description: "Organiza o que pessoas e IAs guardam e compartilham: o que entra, quem vê e quando vence. Use ao criar memória de projeto, passar trabalho a outra pessoa ou quando a IA usa informação velha."
+user-invocable: false
 ---
 
 # Memória: guardar pouco e manter vivo

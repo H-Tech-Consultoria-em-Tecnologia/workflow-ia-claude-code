@@ -1,6 +1,7 @@
 ---
 name: delegar
 description: "Quarto passo. Divide o trabalho em partes pequenas, escolhe o modelo de cada uma e escreve o teste que falha antes do código. Use depois da especificação aprovada."
+user-invocable: false
 ---
 
 # Delegar: partes pequenas, teste primeiro
@@ -24,4 +25,3 @@ Para outro agente, entregue quatro coisas: a ficha, os arquivos certos, o que j�
 
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs" conferir <nome> delegar` sem erro. Se parar, mostre à pessoa o que falta, com as palavras do script. Não preencha a ficha com suposição.
 
-Depois: `/workflow-ia:provar`.

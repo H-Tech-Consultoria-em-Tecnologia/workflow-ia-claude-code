@@ -45,11 +45,39 @@ function semGlobais(p) { // git -C pasta commit => commit
   return p.slice(i);
 }
 
-export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge = 'barrar' } = {}) {
+const INSTALA = { npm: ['install', 'i', 'add'], pnpm: ['add', 'install', 'i'], yarn: ['add'], bun: ['add', 'install'], pip: ['install'], pip3: ['install'], uv: ['add'], poetry: ['add'], cargo: ['add', 'install'], go: ['get', 'install'], gem: ['install'], composer: ['require'] };
+/** Nomes de pacote que o comando quer trazer. Instalar o que já está no projeto não conta. */
+export function pacotesNovos(p) {
+  if (p[0] === 'uv' && p[1] === 'pip') p = p.slice(1);
+  if (/^python3?$/.test(p[0]) && p[1] === '-m' && p[2] === 'pip') p = p.slice(2);
+  const i = p.findIndex((x, k) => k > 0 && !x.startsWith('-'));
+  if (!Object.hasOwn(INSTALA, p[0]) || !INSTALA[p[0]].includes(p[i])) return [];
+  const nomes = [];
+  for (let k = i + 1; k < p.length; k++) {
+    if (['-r', '--requirement', '-c', '--constraint', '-e', '--editable', '--features', '-F', '--filter', '--path', '--index-url', '-i', '--registry', '--prefix', '--group', '--version'].includes(p[k])) { if (!(p[k] === '-i' && p[0] !== 'pip')) k++; continue; }
+    if (p[k].startsWith('-') || /^[./~]/.test(p[k])) continue;
+    nomes.push(p[k].replace(/(?<=.)(@|[=<>~!^[]).*$/, ''));
+  }
+  return nomes;
+}
+
+export function regrasDoProjeto(regras, onde, texto) {
+  for (const r of Array.isArray(regras) ? regras : []) {
+    if (!r?.[onde]) continue;
+    try { if (new RegExp(r[onde], 'i').test(texto)) return (r.acao === 'barrar' ? barrar : perguntar)(`${r.motivo || 'Regra deste projeto.'} (regra do projeto)`); } catch { /* expressão inválida não trava o trabalho */ }
+  }
+  return null;
+}
+
+export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge = 'barrar', regras = [], conhecidos = '' } = {}) {
   const cmds = separar(linha);
   const achados = [];
   const vaiAdicionar = cmds.some((p) => p[0] === 'git' && semGlobais(p)[0] === 'add');
   for (const p of cmds) {
+    const daCasa = regrasDoProjeto(regras, 'comando', p.join(' '));
+    if (daCasa) achados.push(daCasa);
+    const novos = pacotesNovos(p).filter((n) => !conhecidos.toLowerCase().includes(n.toLowerCase()));
+    if (novos.length) achados.push(perguntar(`Pacote novo no projeto: ${novos.join(', ')}. A IA pode inventar nome, e alguém pode ter registrado o nome inventado. Confira na página oficial quem publica, desde quando e o repositório.`));
     if (p[0] === 'gh') {
       const api = p[1] === 'api' && p.some((a) => /pulls\/\d+\/merge\b/.test(a) || /mergePullRequest|enablePullRequestAutoMerge/.test(a));
       if ((p[1] === 'pr' && p[2] === 'merge') || api)
@@ -105,18 +133,19 @@ function principal() {
   const e = JSON.parse(readFileSync(0, 'utf8'));
   const t = e.tool_input || {};
   const cwd = e.cwd || process.cwd();
+  let config = {};
+  try { config = JSON.parse(readFileSync(join(cwd, '.workflow-ia.json'), 'utf8')) || {}; } catch { /* sem configuração */ }
   let r = null;
   if (e.tool_name === 'Bash') {
     const git = (...a) => { try { return execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
     const lerNovo = (n) => { try { const p = join(cwd, n); return statSync(p).size < 1 << 20 ? readFileSync(p, 'utf8') : ''; } catch { return ''; } };
-    let merge = 'barrar';
-    try { merge = JSON.parse(readFileSync(join(cwd, '.workflow-ia.json'), 'utf8')).merge || merge; } catch { /* sem configuração */ }
-    r = julgarComando(t.command || '', { git, lerNovo, merge });
+    const conhecidos = ['package.json', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'go.mod', 'Gemfile', 'composer.json'].map(lerNovo).join('\n');
+    r = julgarComando(t.command || '', { git, lerNovo, merge: config.merge, regras: config.regras, conhecidos });
   } else if (t.file_path) {
     const antes = existsSync(t.file_path) ? readFileSync(t.file_path, 'utf8') : '';
     let depois = t.content ?? antes;
     for (const x of t.edits || (t.old_string !== undefined ? [t] : [])) depois = x.replace_all ? depois.split(x.old_string).join(x.new_string) : depois.replace(x.old_string, () => x.new_string);
-    r = julgarEdicao(t.file_path, antes, depois);
+    r = julgarEdicao(t.file_path, antes, depois) || regrasDoProjeto(config.regras, 'arquivo', t.file_path);
   }
   if (r) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: r.decisao, permissionDecisionReason: `Workflow IA: ${r.motivo}` } }));
 }

@@ -1,7 +1,7 @@
 {
   "name": "workflow-ia",
-  "version": "1.0.0",
-  "description": "Workflow IA by H.Tech: método em português para programar com IA, do problema real à prova de uso. Sete passos, nove áreas, guardas e raio-x.",
+  "version": "2.0.0",
+  "description": "Workflow IA by H.Tech: um comando que conduz quem desenvolve com IA, do problema real até a pessoa usar. Trilhas pelo risco, teste que é testado, revisor separado e aceite humano.",
   "author": { "name": "H.Tech", "url": "https://www.htech.technology" },
   "homepage": "https://www.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia",
   "license": "Apache-2.0",

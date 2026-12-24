@@ -2,6 +2,6 @@
 
 Use às 4h, antes de ligar o forno.
 
-1. Abra a lista do dia.
+1. Rode `node lista.mjs dia.json`. A lista do dia aparece.
 2. Leia o total de cada produto.
-3. Se aparecer "quantidade inválida", procure o número do pedido no caderno e corrija.
+3. Se aparecer um aviso no lugar do total, ele diz o pedido ou a linha. Corrija no caderno e rode de novo.

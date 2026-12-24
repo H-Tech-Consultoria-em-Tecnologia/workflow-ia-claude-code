@@ -1,6 +1,7 @@
 ---
 name: rag
 description: "Mede se a busca traz a página certa antes de culpar o modelo. Use ao montar ou corrigir busca em documentos, base de conhecimento ou assistente que responde com fonte."
+user-invocable: false
 ---
 
 # RAG: medir a busca antes da resposta
