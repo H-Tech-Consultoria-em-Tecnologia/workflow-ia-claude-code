@@ -12,12 +12,31 @@ import { acharSegredos, arquivoDeSegredo } from '../scripts/segredos.mjs';
 import { drift } from '../scripts/skills.mjs';
 import { acharRaiz, participa, registrar } from '../scripts/trilha.mjs';
 
+/** Tira do comando o texto entregue por <<. Devolve o que sobra, o que foi gravado e o que ainda roda. */
+export function tirarTextos(linha) {
+  const gravados = {}, rodam = [], programas = [], fora = [], linhas = linha.split('\n');
+  for (let i = 0; i < linhas.length; i++) {
+    const l = linhas[i], marcas = [...l.matchAll(/(?<!<)<<(-?)\s*(["']?)([A-Za-z_]\w*)\2/g)];
+    fora.push(marcas.length ? l.replace(/(?<!<)<<-?\s*(["']?)[A-Za-z_]\w*\1/g, '') : l);
+    for (const [, tab, aspas, fim] of marcas) {
+      const corpo = [];
+      for (i++; i < linhas.length && (tab ? linhas[i].replace(/^\t+/, '') : linhas[i]) !== fim; i++) corpo.push(linhas[i]);
+      const texto = corpo.join('\n'), destino = l.match(/>{1,2}\s*["']?([^\s"'|;&]+)/)?.[1] || l.match(/\btee\s+(?:-a\s+)?["']?([^\s"'|;&]+)/)?.[1];
+      if (destino && !/^\/dev\//.test(destino)) gravados[destino] = texto;
+      if (/(^|[\s;|&(])(ba|z|da)?sh(\s+-\w+)*\s*<<|\|\s*(ba|z|da)?sh\b/.test(l)) rodam.push(texto);
+      else if (!aspas) rodam.push(...[...texto.matchAll(/\$\(([^()]*)\)|`([^`]*)`/g)].map((m) => m[1] ?? m[2]));
+      if (/\b(python3?|node|deno|bun|perl|ruby)\b/.test(l)) programas.push(texto);
+    }
+  }
+  return { resto: fora.join('\n'), gravados, rodam, programas };
+}
+
 /** Separa uma linha de shell em comandos, respeitando aspas. Texto entre aspas nunca vira comando. */
 export function separar(linha) {
   const cmds = [], dentro = [];
-  let atual = [], pal = '', tem = false, aspas = null;
-  const fechaPal = () => { if (tem) atual.push(pal); pal = ''; tem = false; };
-  const fechaCmd = () => { fechaPal(); if (atual.length) cmds.push(atual); atual = []; };
+  let atual = [], pal = '', tem = false, aspas = null, pula = false;
+  const fechaPal = () => { if (tem) { if (!pula) atual.push(pal); pula = false; } pal = ''; tem = false; };
+  const fechaCmd = () => { fechaPal(); pula = false; if (atual.length) cmds.push(atual); atual = []; };
   for (let i = 0; i < linha.length; i++) {
     const c = linha[i];
     if (aspas) {
@@ -31,6 +50,13 @@ export function separar(linha) {
       else pal += c;
     } else if (c === '"' || c === "'") { aspas = c; tem = true; }
     else if (c === '\\') { if (linha[i + 1] === '\n') i++; else { pal += linha[++i] ?? ''; tem = true; } }
+    else if (c === '#' && !tem) { while (i + 1 < linha.length && linha[i + 1] !== '\n') i++; }
+    else if (c === '&' && linha[i + 1] === '>') fechaPal();
+    else if (c === '>') { // o destino da saída não é argumento
+      if (/^\d+$/.test(pal)) { pal = ''; tem = false; } else fechaPal();
+      while (/[>|]/.test(linha[i + 1] || '')) i++;
+      if (linha[i + 1] === '&') { i++; while (/[\d-]/.test(linha[i + 1] || '')) i++; } else if (linha[i + 1] !== '(') pula = true;
+    }
     else if (/[;&|\n()`]/.test(c)) fechaCmd();
     else if (/\s/.test(c)) fechaPal();
     else { pal += c; tem = true; }
@@ -88,8 +114,17 @@ const escreveArquivo = (linha) => (p) => /(^|[^0-9&])>{1,2}\s*["']?[^&\s]*(\.wor
   || (/^(sed|perl|ruby)$/.test(p[0]) && p.some((x) => /^-[a-zA-Z]*i/.test(x)))
   || (/^(node|python3?|deno|bun|perl|ruby)$/.test(p[0]) && p.some((x) => /^(-e|-c|-p|--eval|eval|-)$/.test(x)));
 
+/** No grep, no sed e no awk, a primeira palavra solta é o padrão de busca, e não um arquivo. */
+function lidos(p) {
+  const a = p.slice(1);
+  if (!/^(grep|rg|sed|awk)$/.test(p[0]) || a.some((x) => /^(-e|-f|--regexp|--file)/.test(x))) return a;
+  const i = a.findIndex((x) => !x.startsWith('-'));
+  return a.filter((_, k) => k !== i);
+}
+
 /** O que um script, um atalho do package.json ou um alvo do Makefile roda de verdade. */
 function porDentro(p, lerNovo) {
+  if (/^(ba|z|da)?sh$/.test(p[0]) && p[1] === '-n') return [];
   const limpar = (t) => t.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
   if (/^(npm|pnpm|yarn|bun)$/.test(p[0])) {
     let s = {}; try { s = JSON.parse(lerNovo('package.json') || '{}').scripts || {}; } catch { /* package.json inválido */ }
@@ -105,14 +140,18 @@ function porDentro(p, lerNovo) {
   return t && (/\.(sh|bash|zsh)$/.test(f) || /^#!.*\b(ba|z|da)?sh\b/.test(t)) ? [limpar(t)] : [];
 }
 
-export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge = 'barrar', regras = [], conhecidos = '', hostsDeTeste = [], seguros = [], fundo = 0 } = {}) {
-  const cmds = separar(linha);
+export function julgarComando(inteira, { git = () => '', lerNovo = () => '', merge = 'barrar', regras = [], conhecidos = '', hostsDeTeste = [], seguros = [], fundo = 0 } = {}) {
+  const { resto: linha, gravados, rodam, programas } = tirarTextos(inteira);
+  const lerDisco = lerNovo;
+  lerNovo = (n) => gravados[n] ?? lerDisco(n);
+  const cmds = [...separar(linha), ...rodam.flatMap(separar)];
   const achados = [];
   const vaiAdicionar = cmds.some((p) => p[0] === 'git' && semGlobais(p)[0] === 'add');
   if (/\b(curl|wget)\b[^;&\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b|\b(ba|z)?sh\s+<\(\s*(curl|wget)/.test(linha)) achados.push(portao('Este comando baixa código da internet e roda sem ninguém ler.'));
   if (cmds.some((p) => p.some((x) => /pessoa\.mjs$/.test(x)) || (/^(claude|crontab|at)$/.test(p[0]) && pareceFrase(p.join(' ')))) || (pareceFrase(linha) && /pessoa\.mjs|\bclaude\b/.test(linha))) achados.push(barrar('Só a pessoa escreve a frase do portão, no teclado dela.'));
   if (/(^|[\s'"=/])(\.workflow-ia|\*?frentes)(?![\w.-])/.test(linha) && cmds.some(escreveArquivo(linha))) achados.push(barrar('A ficha e a trilha não mudam por comando de shell. Use a edição normal na ficha; carimbo, só pelos scripts do fluxo.'));
   if (/\.claude\/settings[^\s'"]*\.json/.test(linha) && cmds.some(escreveArquivo(linha))) achados.push(portao('Este comando mexe na configuração que liga as guardas.'));
+  if (programas.some((x) => /frentes\/|\.workflow-ia\b/.test(x) && /['"][wax]\+?b?['"]|write|unlink|remove|rename|rmSync|appendFile/.test(x))) achados.push(barrar('A ficha e a trilha não mudam por programa. Use a edição normal na ficha; carimbo, só pelos scripts do fluxo.'));
   for (const p of cmds) if (fundo < 4) for (const texto of porDentro(p, lerNovo)) {
     const r = julgarComando(texto, { git, lerNovo, merge, regras, conhecidos, hostsDeTeste, seguros, fundo: fundo + 1 });
     if (r) achados.push({ ...r, motivo: `${r.motivo} (dentro de "${p.slice(0, 3).join(' ')}")` });
@@ -120,7 +159,7 @@ export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge
   for (const p of cmds) {
     const prod = tocaProducao(p, { hostsDeTeste, seguros });
     if (prod) achados.push(prod.nivel === 'portao' ? portao(`Isto ${prod.motivo}.`) : perguntar(prod.motivo));
-    if (/^(cat|less|more|head|tail|grep|rg|awk|sed|bat|strings|xxd|base64|source|\.|cp|scp|nl|tac)$/.test(p[0]) && p.slice(1).some((x) => arquivoDeSegredo(x.replace(/^.*[=@](?=.*\.)/, ''))) && !(p[0] === 'cp' && !arquivoDeSegredo(p[1] || ''))) achados.push(barrar('Este comando mostra segredo à IA, e o que ela lê sai desta máquina. Para ver só os nomes, use: cut -d= -f1 arquivo.'));
+    if (/^(cat|less|more|head|tail|grep|rg|awk|sed|bat|strings|xxd|base64|cp|scp|nl|tac)$/.test(p[0]) && lidos(p).some((x) => arquivoDeSegredo(x.replace(/^.*[=@](?=.*\.)/, ''))) && !(p[0] === 'cp' && !arquivoDeSegredo(p[1] || ''))) achados.push(barrar('Este comando mostra segredo à IA, e o que ela lê sai desta máquina. Para ver só os nomes, use: cut -d= -f1 arquivo.'));
     if (p[0] === 'printenv') achados.push(perguntar('Este comando mostra todas as variáveis, inclusive senhas.'));
     const daCasa = regrasDoProjeto(regras, 'comando', p.join(' '));
     if (daCasa) achados.push(daCasa);
@@ -143,7 +182,7 @@ export function julgarComando(linha, { git = () => '', lerNovo = () => '', merge
         const alvo = refs.length ? refs.map((r) => r.replace(/^\+/, '').split(':').pop().replace('refs/heads/', '')) : [git('branch', '--show-current').trim()];
         if (alvo.map((r) => (r === 'HEAD' ? git('branch', '--show-current').trim() : r)).some((r) => /^(main|master|production|producao)$/.test(r)))
           achados.push(portao('Este push vai direto para a branch principal, e muitos projetos publicam a partir dela.'));
-        if (a.includes('--delete') || a.includes('-d') || a.includes('--mirror') || refs.some((r) => /^:./.test(r))) achados.push(portao('Este push apaga branch no servidor.'));
+        if (a.includes('--delete') || a.includes('-d') || a.includes('--mirror') || refs.some((r) => /^:./.test(r))) achados.push((a.includes('--mirror') || refs.some((r) => /^:?(main|master|production|producao)$/.test(r)) ? portao : perguntar)('Este push apaga branch no servidor.'));
       }
       if ((sub === 'reset' && a.includes('--hard')) || (sub === 'clean' && (curta(a, 'f') || a.includes('--force')))) achados.push(perguntar('Este comando apaga alteração que não está em commit.'));
       if (sub === 'commit') {

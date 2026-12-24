@@ -6,6 +6,7 @@ const PLATAFORMAS = [
   [/^pulumi\b.*\s(up|destroy|import|refresh)\b/, 'muda a infraestrutura'],
   [/^railway\b.*\s(up|redeploy|restart|down|delete|remove|run|ssh|connect|add|deploy|variables? (--set|set|delete)|volume (add|delete|update|detach)|environment (new|delete))\b/, 'muda ou abre a Railway'],
   [/^railway\b.*\s--set\b/, 'muda a Railway'],
+  [/^(railway (variables?|vars)|heroku config|vercel env (pull|ls)|netlify env:(list|get)|(aws|gcloud|az)\b.*\b(get-secret-value|secrets versions access|keyvault secret show)|doppler secrets|op (read|item get))\b/, 'mostra os segredos da plataforma à IA'],
   [/^vercel\b.*(\s--prod\b|\s(promote|rollback|remove|rm|alias|env (add|rm))\b)/, 'muda a Vercel'],
   [/^(fly|flyctl)\b.*\s(deploy|destroy|restart|scale|secrets (set|unset)|ssh|proxy|volumes (destroy|extend))\b/, 'muda ou abre a Fly'],
   [/^heroku\b.*\s(pg:(reset|push|psql|copy|promote)|run|releases:rollback|config:(set|unset)|apps:destroy|ps:(scale|restart)|container:release)\b/, 'muda ou abre o Heroku'],
@@ -27,7 +28,7 @@ const PLATAFORMAS = [
   [/^(make|just|task)\b.*\s\S*(deploy|release|publish|prod)\S*/, 'roda um script de publicação'],
   [/^((ba|z|da)?sh |\.\/|node |python3? )?\S*(deploy|publicar|release)\S*\.(sh|m?js|py|ts)\b/, 'roda um script de publicação'],
 ];
-const LEITURA = /^(cat|less|head|tail|grep|rg|ls|wc|git|echo|printf|sed|awk|find|diff|test|chmod|node --check|bat|eza|file|stat|cp|mkdir|touch)\b/;
+const LEITURA = /^((ba|z|da)?sh -n|cat|less|head|tail|grep|rg|ls|wc|git|echo|printf|sed|awk|find|diff|test|chmod|node --check|bat|eza|file|stat|cp|mkdir|touch)\b/;
 const BANCOS = /^(psql|mysql|mariadb|mongosh?|redis-cli|pg_restore|pg_dump|sqlcmd|mysqldump)$/;
 const MIGRA = /\b(migrate|migration|db:\w+|alembic|flyway|liquibase|sqlx|knex|typeorm|sequelize|seed)\b/i;
 const PROD = /(^|[^a-z])(prod|prd|production|producao|produção)([^a-z]|$)/i;
@@ -54,7 +55,7 @@ export function tocaProducao(p, { hostsDeTeste = [], seguros = [] } = {}) {
   const externo = (h) => !local(h) && !hostsDeTeste.some((x) => h === x || h.endsWith(`.${x}`));
   if (p[0] === 'curl' || p[0] === 'wget' || p[0] === 'http' || p[0] === 'https') {
     const metodo = t.match(/(?:-X|--request|--method)[ =]?([A-Za-z]+)/)?.[1]?.toUpperCase() || (/^https?$/.test(p[0]) ? p.find((x) => /^(POST|PUT|PATCH|DELETE)$/.test(x)) : '');
-    const manda = p.some((a) => /^(-d|--data.*|-F|--form.*|-T|--upload-file|--json|--post-data.*|--post-file.*|--body-.*)$/.test(a) || /^-[a-zA-Z]*[dFT].*/.test(a) && !a.startsWith('--')) && !/^GET$/.test(metodo || '');
+    const manda = p.some((a) => /^(-d|--data.*|-F|--form.*|-T|--upload-file|--json|--post-data.*|--post-file.*|--body-.*)$/.test(a) || /^-[a-zA-Z]*[dFT].*/.test(a) && !a.startsWith('--')) && !/^GET$/.test(metodo || '') && !p.some((a) => a === '--get' || /^-[a-zA-Z]*G/.test(a));
     if (!manda && !/^(POST|PUT|PATCH|DELETE)$/.test(metodo || '')) return null;
     const alvos = p.slice(1).filter((x) => /^[a-z]+:\/\//i.test(x) || /^\$\{?\w/.test(x) || /^[\w-]+(\.[\w-]+)+(:\d+)?(\/|$)/.test(x));
     if (alvos.some((x) => /^([a-z]+:\/\/)?[^/]*\$/i.test(x))) return { nivel: 'portao', motivo: 'manda dado para um endereço que está numa variável' };
