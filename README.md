@@ -20,7 +20,7 @@ Você precisa do Claude Code, do git e do Node 20 ou mais novo.
 2. Abra um projeto seu e escreva `/workflow-ia:fazer` com o que você quer, nas suas palavras.
 3. Não sabe por onde começar? Rode `/workflow-ia:raio-x`. Ele olha o projeto sem usar a rede.
 
-Há um terceiro, `/workflow-ia:auditar`, para ver o que foi feito. O resto o fluxo chama sozinho.
+Mais dois ajudam no caminho: `/workflow-ia:conhecer` faz a IA entender o seu projeto e criar skills para ele, e `/workflow-ia:auditar` mostra o que foi feito. O resto o fluxo chama sozinho.
 
 ## O que acontece depois do seu pedido
 
@@ -121,6 +121,18 @@ Rode `/workflow-ia:auditar`. Ele mostra o que a IA fez, o que foi barrado, quem 
 - A trilha fica em `.workflow-ia/trilha.jsonl`, nesta máquina, fora do commit. O aceite vai no commit, dentro da ficha.
 - Projeto que não usa o fluxo não ganha trilha.
 
+## Skills feitas para o seu projeto
+
+Skill genérica repete o que a IA já sabe. Rode `/workflow-ia:conhecer`, e ele:
+
+1. Lê o código e até mil commits, sem usar a rede. Procura o que já foi consertado três vezes, o que foi desfeito e os arquivos que sempre mudam juntos.
+2. Pergunta só o que o código não conta, como o que não pode quebrar.
+3. Escreve um retrato do projeto, com a origem de cada afirmação.
+4. Propõe até três melhorias, cada uma com a prova. Pode ser um teste ou uma regra, se resolver mais barato que uma skill.
+5. Cria com você a que escolher.
+
+Se nada se repete, ele diz que o projeto não precisa de skill agora.
+
 ## Skills que não mudam sozinhas
 
 Um [estudo com 42 mil skills públicas](https://arxiv.org/abs/2601.10338) achou ao menos uma falha de segurança em 26% delas. Aqui, uma skill do seu projeto só é aprovada depois de passar por quatro portas:
@@ -143,13 +155,14 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 - A trilha é sugerida por palavras e caminhos. Risco escrito de outro jeito pode escapar; por isso a pessoa confirma.
 - A quebra de propósito testa até seis linhas de um arquivo. Ela mostra teste fraco, mas não prova que o teste é completo.
 - O revisor também é uma IA. Ele erra e deixa passar.
+- O histórico só ajuda se os commits dizem quando é conserto (`fix:`, `corrige`). Arquivo muito consertado pode ser só arquivo muito usado.
 - As verificações acham sinais. Zero achado não prova que está bom.
 - Foi testado só no Linux. Não foi testado no Mac, no Windows, no Codex nem no Cursor.
 - É uma versão nova. Os testes são automáticos e em sessões nossas; ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
 
 ## Quanto pesa
 
-As descrições que entram em toda conversa somam cerca de 1149 tokens. Uma skill inteira tem, em média, 388 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
+As descrições que entram em toda conversa somam cerca de 1232 tokens. Uma skill inteira tem, em média, 401 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
 
 ## Perguntas comuns
 

@@ -16,7 +16,7 @@ Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha.
 2. Faça **uma** pergunta por vez, com a sua sugestão. Se dá para descobrir no projeto, descubra.
 3. Não preencha pela pessoa o que só ela sabe. Se ela não sabe, registre "não sabe" e diga o que isso arrisca.
 4. Para quem não programa, fale do que aparece na tela, sem nome de arquivo nem sigla.
-5. Se a pessoa tiver pressa, diga o que está pulando e o risco, em uma frase. A decisão é dela.
+5. Com pressa, diga o que está pulando e o risco, em uma frase. A decisão é dela.
 
 ## Primeiro: o que ela trouxe?
 
@@ -24,12 +24,13 @@ Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha.
 |---|---|
 | Quer continuar, ou há frente aberta sobre o assunto | `FICHA estado` e siga do passo em que parou |
 | Quer conferir uma área | Use a skill da área: seguranca, arquitetura, ux-ui, testes, infraestrutura, observabilidade, contexto-tokens, rag ou memoria |
+| Quer que a IA conheça o projeto, ou uma skill para ele | Use a skill `conhecer` |
 | Só tem uma dúvida | Responda. Não abra ficha |
 | Quer criar, mudar ou corrigir | Siga abaixo |
 
 ## Escolha a trilha pelo risco
 
-1. Crie a ficha: `FICHA nova <nome-curto>`.
+1. Leia `memoria/projeto.md`, se existir; se não, ofereça a skill `conhecer` no fim. Crie a ficha: `FICHA nova <nome-curto>`.
 2. Rode `FICHA sugerir "<pedido>"` e use o seu julgamento sobre o resultado.
 
 | Trilha | Quando | Caminho |
@@ -71,7 +72,5 @@ Estas decisões não são suas, nem com pressa, nem se ela disser "pode tudo". M
 | Aprovar skill nova ou mudada | `aprovo skill <nome da skill> como <nome>` |
 
 - Nunca procure outro caminho para um pedido barrado: outro comando, script, conector, agente ou agenda.
-- Não peça código de liberação para adiantar. Peça na hora de usar.
-- Juntar e aprovar a PR não tem frase. A pessoa faz no GitHub.
-
-Para parar, diga o que falta e como continuar: `/workflow-ia:fazer continuar`.
+- Peça o código de liberação só na hora de usar. Juntar e aprovar a PR não tem frase: a pessoa faz no GitHub.
+- Para parar, diga o que falta e como continuar: `/workflow-ia:fazer continuar`.

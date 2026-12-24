@@ -17,7 +17,7 @@ user-invocable: false
 | Um fato curto do projeto | Uma linha no `CLAUDE.md` |
 | Um jeito de trabalhar, com vários passos | Skill |
 
-Sem erro real para contar, não crie. Skill a mais pesa em toda conversa e confunde a escolha.
+Sem erro real para contar, não crie. Vale um erro do histórico, com o commit. Skill a mais pesa em toda conversa e confunde a escolha.
 
 ## Forje
 

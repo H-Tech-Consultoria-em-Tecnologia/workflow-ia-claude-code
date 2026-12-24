@@ -15,6 +15,7 @@ Todo o texto e o código foram escritos para este repositório. As ideias vêm d
 | Frase no lugar do clique | Medição da Anthropic sobre cansaço de aprovar; a frase é nossa |
 | Portão de produção | Casos públicos de agente que apagou banco de produção |
 | Trilha encadeada | Registro com resumo do anterior, técnica conhecida; o código é nosso |
+| Conhecer o projeto pelo histórico | Análise de histórico de código, técnica conhecida; as perguntas e o critério são nossos |
 | Forja e lacre de skill | Estudos sobre falhas em skills públicas e a lista da OWASP para agentes |
 | Trilhas pelo risco | Queixa comum sobre fluxos que pesam em mudança pequena |
 | Aceite só por pessoa | Passo Assinar do método |

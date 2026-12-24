@@ -154,8 +154,8 @@ test('verificação de rag: conta acerto, erro e página proibida', () => {
 test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
   const pasta = new URL('../plugin/skills/', import.meta.url).pathname;
   const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
-  assert.equal(textos.length, 20);
-  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 3);
+  assert.equal(textos.length, 21);
+  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 4);
   textos.forEach((t) => assert.ok(t.split('\n').length <= 80));
   const fixo = Math.ceil(textos.map((t) => t.split('---')[1]).join('').length / 4);
   const media = Math.round(textos.join('').length / 4 / textos.length);
