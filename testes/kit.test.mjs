@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { julgarComando, julgarEdicao, separar } from '../plugin/hooks/guarda.mjs';
+import { conferir, impressao } from '../plugin/scripts/ficha.mjs';
+import { examinar, relatorio } from '../plugin/scripts/raio-x.mjs';
+import { AREAS, abrir, medirBusca } from '../plugin/scripts/verificar.mjs';
+
+const S = (n) => new URL(`../plugin/${n}`, import.meta.url).pathname;
+const CHAVE = ['AKIA', 'ABCDEFGHIJKLMNOP'].join('');
+function repo(arqs = {}) {
+  const d = mkdtempSync(join(tmpdir(), 'wia-'));
+  execFileSync('git', ['init', '-q', '-b', 'main', d]);
+  por(d, arqs);
+  return d;
+}
+function por(d, arqs) { for (const [n, t] of Object.entries(arqs)) { mkdirSync(dirname(join(d, n)), { recursive: true }); writeFileSync(join(d, n), t); } }
+const versionar = (d) => { execFileSync('git', ['-C', d, 'add', '-A']); return d; };
+const area = (a, arqs) => AREAS[a](abrir(repo(arqs)));
+const d = (c, o) => julgarComando(c, o)?.decisao ?? 'passa';
+
+test('guarda: barra juntar e aprovar PR', () => {
+  for (const c of ['gh pr merge 1', 'cd x && gh pr merge 1 --squash', 'GH_TOKEN=a gh pr merge 2', 'bash -c "gh pr merge 1"', 'gh api -X PUT repos/a/b/pulls/3/merge', 'gh pr review 1 --approve', 'gh pr review 1 -a']) assert.equal(d(c), 'deny', c);
+  assert.equal(d('gh pr merge 1', { merge: 'perguntar' }), 'ask');
+});
+test('guarda: não confunde texto com comando', () => {
+  for (const c of ['echo "gh pr merge 1"', "git commit -m 'fala de git push --force'", 'gh pr view 1', 'gh pr create --title "merge"', 'git push origin minha-branch', 'rm -rf node_modules', 'git status']) assert.equal(d(c), 'passa', c);
+  assert.deepEqual(separar('a "b; c" | d'), [['a', 'b; c'], ['d']]);
+});
+test('guarda: push, limpeza e banco', () => {
+  assert.equal(d('git push --force'), 'deny'); assert.equal(d('git push origin +a:b'), 'deny');
+  assert.equal(d('git push --force-with-lease origin x'), 'ask'); assert.equal(d('git -C /x push origin HEAD:main'), 'ask');
+  assert.equal(d('git push', { git: () => 'main\n' }), 'ask');
+  assert.equal(d('git push origin HEAD', { git: () => 'main\n' }), 'ask');
+  assert.equal(d('git reset --hard'), 'ask'); assert.equal(d('git clean -fd'), 'ask'); assert.equal(d('git commit --no-verify -m a'), 'ask');
+  assert.equal(d('rm -rf ~'), 'deny'); assert.equal(d('rm -fr /'), 'deny'); assert.equal(d('psql -c "drop table clientes"'), 'ask');
+});
+test('guarda: segredo no commit, pelo programa inteiro', () => {
+  const r = repo({ 'a.js': `const k = "${CHAVE}"` });
+  const pedir = (command) => spawnSync('node', [S('hooks/guarda.mjs')], { input: JSON.stringify({ tool_name: 'Bash', cwd: r, tool_input: { command } }), encoding: 'utf8' });
+  const x = pedir('git add -A && git commit -m a');
+  assert.equal(JSON.parse(x.stdout).hookSpecificOutput.permissionDecision, 'deny');
+  assert.ok(!x.stdout.includes(CHAVE));
+  versionar(r); assert.match(pedir('git commit -m a').stdout, /deny/);
+  por(r, { 'a.js': 'const k = process.env.K' }); versionar(r); assert.equal(pedir('git commit -m a').stdout, '');
+  assert.equal(spawnSync('node', [S('hooks/guarda.mjs')], { input: 'lixo', encoding: 'utf8' }).status, 0);
+});
+test('guarda: teste enfraquecido e aceite pela IA', () => {
+  const t = "test('a', () => { assert.equal(1, 1); assert.ok(x) })";
+  assert.equal(julgarEdicao('/r/a.test.js', t, t.replace('test(', 'test.skip(')).decisao, 'ask');
+  assert.equal(julgarEdicao('/r/a.test.js', t, t.replace('; assert.ok(x)', '')).decisao, 'ask');
+  assert.equal(julgarEdicao('/r/a.test.js', t, `${t}\n${t}`), null);
+  assert.equal(julgarEdicao('/r/a.test.js', '', t), null);
+  assert.equal(julgarEdicao('/r/frentes/a.md', '- Aceito por:\n- Data:', '- Aceito por: Ana\n- Data:').decisao, 'ask');
+  assert.equal(julgarEdicao('/r/frentes/a.md', '- Aceito por:\n- Data:', '- Aceito por:\n- Data:\nx'), null);
+});
+test('ficha: percorre os sete passos e a prova vence quando o código muda', () => {
+  const r = repo({ 'soma.js': '1', 'soma.test.js': 'ok', 'guia.md': 'guia' });
+  const f = (...a) => spawnSync('node', [S('scripts/ficha.mjs'), ...a], { cwd: r, encoding: 'utf8' });
+  assert.equal(f('nova', 'caixa').status, 0); assert.equal(f('nova', 'caixa').status, 1); assert.equal(f('nova', '../x').status, 2);
+  const arq = join(r, 'frentes/caixa.md');
+  const troca = (p) => { let t = readFileSync(arq, 'utf8'); for (const [k, v] of Object.entries(p)) { assert.ok(t.includes(`- ${k}:`), k); t = t.replace(new RegExp(`^- ${k.replace(/[()]/g, '\\$&')}:.*$`, 'm'), () => `- ${k}: ${v}`); } writeFileSync(arq, t); };
+  const para = () => conferir(readFileSync(arq, 'utf8'), r)?.passo ?? 'fim';
+  assert.equal(para(), 'campo');
+  troca({ Pessoa: 'Ana', Tarefa: 'fechar o caixa', 'Número de hoje': '40 min', 'Como foi medido': 'relógio' }); assert.equal(para(), 'lembrar');
+  troca({ Reaproveita: 'nada encontrado em memoria/' }); assert.equal(para(), 'especificar');
+  troca({ Problema: 'demora', Fim: '2027-02-30', 'Número-alvo': '10 min', 'Fica fora': 'nota fiscal', 'Perguntas abertas': 'nenhuma', R1: 'soma certa' }); assert.equal(para(), 'especificar');
+  troca({ Fim: '2027-02-20' }); assert.equal(para(), 'delegar');
+  troca({ 'P1 (R1)': 'somar · modelo: médio · teste: soma.test.js', 'Falhou antes': 'esperava 2, veio 1' }); assert.equal(para(), 'provar');
+  assert.equal(f('rodar', 'caixa', '--', 'false').status, 1);
+  assert.equal(f('rodar', 'caixa', '--', 'true').status, 0);
+  troca({ 'Concluiu sem ajuda': 'sim', 'Número depois': '9 min' }); assert.equal(para(), 'assinar');
+  troca({ 'Aceito por': 'Claude', Data: '2027-02-10' }); assert.equal(para(), 'assinar');
+  troca({ 'Aceito por': 'Ana' }); assert.equal(para(), 'ensinar');
+  troca({ Guia: 'guia.md', 'Lição': 'medir antes', Destino: 'ficou no projeto' }); assert.equal(para(), 'fim');
+  const antes = impressao(r); por(r, { 'soma.js': '2' }); assert.notEqual(impressao(r), antes); assert.equal(para(), 'provar');
+});
+test('raio-x: nunca dá Bem só pela presença de teste ou de guarda', () => {
+  const casa = mkdtempSync(join(tmpdir(), 'casa-'));
+  const vazio = examinar(versionar(repo({ 'a.txt': 'a' })), casa);
+  assert.equal(vazio.length, 7); assert.equal(vazio[1].resultado, 'Atenção'); assert.equal(vazio[2].resultado, 'Atenção'); assert.match(vazio[3].nome, /nenhuma encontrada/);
+  por(casa, { 'settings.json': JSON.stringify({ enabledPlugins: { 'workflow-ia@htech': true } }) });
+  const cheio = examinar(versionar(repo({ 'a.test.js': 'x', '.env': 'A=1', 'b.js': CHAVE })), casa);
+  assert.equal(cheio[1].resultado, 'Não deu para ver'); assert.equal(cheio[2].resultado, 'Não deu para ver'); assert.equal(cheio[3].resultado, 'Atenção');
+  assert.ok(!relatorio(cheio).includes(CHAVE)); assert.equal(examinar(casa, casa), null);
+});
+const CASOS = {
+  seguranca: [{ 'a.js': 'x', '.env.example': 'A=' }, { 'a.js': CHAVE }],
+  arquitetura: [{ 'decisoes/1.md': '- Decisão: a\n- Alternativa recusada: b\n- Custo de voltar atrás: c\n- Rever quando: d' }, { 'decisoes/1.md': '- Decisão: a' }],
+  'ux-ui': [{ 'a.html': '<img src="a" alt="b"><button>x</button>' }, { 'a.html': '<img src="a">' }],
+  testes: [{ 'a.test.js': 'assert.ok(1)' }, { 'a.test.js': 'test.only("a", () => assert.ok(1))' }],
+  infraestrutura: [{ 'OPERACAO.md': '- Voltar atrás: a\n- Backup testado em: b\n- Limite de memória: c\n- Custo por mês: d', Dockerfile: 'FROM node:26\nUSER node\n' }, { Dockerfile: 'FROM node\n' }],
+  observabilidade: [{ 'MEDIR.md': '- Erro: a\n- Queda: b\n- Uso: c\n- Quem recebe o aviso: d\n- Quem olha toda semana: e', 'a.js': 'try {} catch (e) { log(e) }' }, { 'a.js': 'try {} catch (e) {}' }],
+  'contexto-tokens': [{ 'CLAUDE.md': 'curto' }, { 'CLAUDE.md': 'x '.repeat(6000) }],
+  memoria: [{ 'memoria/INDICE.md': '[a](a.md)', 'memoria/a.md': 'oi' }, { 'memoria/INDICE.md': '[a](sumiu.md)', 'memoria/b.md': '- Vale até: 2020-01-01' }],
+};
+for (const [a, [bom, ruim]] of Object.entries(CASOS)) test(`verificação de ${a}: um acerto e um erro provocado`, () => { assert.deepEqual(area(a, bom), []); assert.ok(area(a, ruim).length); });
+test('verificação de rag: conta acerto, erro e página proibida', () => {
+  const m = medirBusca([{ pergunta: 'a', certa: ['x'], achou: ['x'] }, { pergunta: 'b', certa: ['x'], achou: ['1', '2', '3', '4', '5', 'x'], proibida: ['1'] }]);
+  assert.deepEqual([m.primeira, m.entreCinco, m.proibidas, m.erradas], [1, 1, 1, ['b']]);
+});
+test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
+  const pasta = new URL('../plugin/skills/', import.meta.url).pathname;
+  const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
+  assert.equal(textos.length, 17);
+  textos.forEach((t) => assert.ok(t.split('\n').length <= 80));
+  const fixo = Math.ceil(textos.map((t) => t.split('---')[1]).join('').length / 4);
+  const media = Math.round(textos.join('').length / 4 / textos.length);
+  const leia = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.ok(leia.includes(`cerca de ${fixo} tokens`) && leia.includes(`em média, ${media} e`), `medido: ${fixo} e ${media}`);
+});
+test('o exemplo passa nos sete passos com o carimbo em dia', () => {
+  const r = new URL('../exemplo/', import.meta.url).pathname;
+  assert.equal(conferir(readFileSync(join(r, 'frentes/encomendas.md'), 'utf8'), r), null);
+});

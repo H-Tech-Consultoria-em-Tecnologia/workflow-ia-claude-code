@@ -1,0 +1,6 @@
+{
+  "name": "htech",
+  "owner": { "name": "H.Tech", "url": "https://www.htech.technology" },
+  "metadata": { "description": "Método e ferramentas da H.Tech para programar com IA, em português." },
+  "plugins": [{ "name": "workflow-ia", "source": "./plugin", "description": "Do problema real à prova de uso: sete passos, nove áreas, guardas e raio-x." }]
+}

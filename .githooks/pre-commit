@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+node --test testes/ exemplo/ >/dev/null || { echo "testes falharam: node --test testes/ exemplo/"; exit 1; }
+node dev/portao.mjs
