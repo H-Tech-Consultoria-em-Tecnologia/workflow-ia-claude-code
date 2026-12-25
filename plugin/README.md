@@ -4,4 +4,4 @@ Plugin do Claude Code com o método da H.Tech para programar com IA. Comece por 
 
 Instale com `/plugin install workflow-ia --marketplace H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code`.
 
-O guia completo está no README da raiz do repositório.
+O guia completo está em `docs/guia.md`, na raiz do repositório.

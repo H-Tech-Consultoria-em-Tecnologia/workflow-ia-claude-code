@@ -153,7 +153,7 @@ test('verificação de rag: conta acerto, erro e página proibida', () => {
   const m = medirBusca([{ pergunta: 'a', certa: ['x'], achou: ['x'] }, { pergunta: 'b', certa: ['x'], achou: ['1', '2', '3', '4', '5', 'x'], proibida: ['1'] }]);
   assert.deepEqual([m.primeira, m.entreCinco, m.proibidas, m.erradas], [1, 1, 1, ['b']]);
 });
-test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
+test('o guia publica o peso medido e cada skill cabe em 80 linhas', () => {
   const pasta = fileURLToPath(new URL('../plugin/skills/', import.meta.url));
   const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
   assert.equal(textos.length, 25);
@@ -161,7 +161,7 @@ test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
   textos.forEach((t) => assert.ok(t.split('\n').length <= 80));
   const fixo = Math.ceil(textos.map((t) => t.split('---')[1]).join('').length / 4);
   const media = Math.round(textos.join('').length / 4 / textos.length);
-  const leia = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const leia = readFileSync(new URL('../docs/guia.md', import.meta.url), 'utf8');
   assert.ok(leia.includes(`cerca de ${fixo} tokens`) && leia.includes(`em média, ${media} e`), `medido: ${fixo} e ${media}`);
 });
 test('o exemplo passa nos sete passos com o carimbo em dia', () => {
