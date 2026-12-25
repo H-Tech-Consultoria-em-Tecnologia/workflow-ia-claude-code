@@ -6,6 +6,8 @@ user-invocable: false
 
 # Lembrar: procurar antes de criar
 
+Os caminhos `frentes/`, `decisoes/` e `memoria/` ficam na pasta que `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs" onde` mostra, fora do repositório do código.
+
 1. Procure, nesta ordem: `memoria/`, `decisoes/`, `frentes/`, o código e o histórico do git.
 2. Se o `.workflow-ia.json` tem `cerebro`, abra o `INDICE.md` daquela pasta e leia só as páginas do assunto. Página vencida serve de pista, e não de regra. Se a pasta não abre, diga isso na ficha.
 3. Use as palavras da pessoa e também as do código. A mesma coisa costuma ter dois nomes.

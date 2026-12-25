@@ -8,6 +8,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { acharSegredos, arquivoDeSegredo } from './segredos.mjs';
+import { pastaDeTrabalho } from './trilha.mjs';
 
 const PULAR = new Set(['node_modules', '.git', 'dist', 'build', 'target', '.next', '.venv', 'venv', 'vendor']);
 export function abrir(raiz) {
@@ -29,6 +30,22 @@ const CODIGO = /\.([cm]?[jt]sx?|vue|svelte|py|rs|go|java|kt|cs|rb|php)$/;
 const TESTE = /(\.(test|spec)\.[cm]?[jt]sx?|_test\.(py|go|rs)|(^|\/)test_[^/]+\.py)$/;
 export const tokens = (t) => Math.ceil(t.length / 4); // estimativa grosseira, serve para comparar
 
+const execOk = (raiz, n) => { try { execFileSync('git', ['-C', raiz, 'ls-files', '--error-unmatch', n], { stdio: 'ignore' }); return true; } catch { return false; } };
+const PESSOAL = /\b(?:cpf|rg|e?_?mail|telefone|phone|celular|whatsapp|nascimento|birth_?date|endereco|address|senha|password(?:_hash)?|ip_address|genero|gender|raca|religiao|saude)\b/gi;
+export function tabelasDe(r) {
+  const t = new Map();
+  const por = (nome, onde, corpo) => { const k = nome.replace(/["`[\]]/g, '').toLowerCase(); t.set(k, { onde, corpo: (t.get(k)?.corpo || '') + corpo }); };
+  for (const n of r.de(/\.sql$|(^|\/)schema\.prisma$/).sort()) {
+    const s = r.ler(n).replace(/--[^\n]*|\/\*[\s\S]*?\*\//g, '');
+    if (n.endsWith('.prisma')) { for (const m of s.matchAll(/^model\s+(\w+)\s*\{([\s\S]*?)^\}/gm)) por(m[1], n, m[2]); continue; }
+    for (const m of s.matchAll(/\b(create|drop)\s+(?:unlogged\s+)?table\s+(?:if\s+(?:not\s+)?exists\s+)?([\w."`[\]]+)([^;]*)|\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w."`[\]]+)([^;]*)/gi)) {
+      if (m[1]?.toLowerCase() === 'drop') t.delete(m[2].replace(/["`[\]]/g, '').toLowerCase());
+      else if (m[2]) por(m[2], n, m[3]);
+      else if (t.has(m[4].replace(/["`[\]]/g, '').toLowerCase())) por(m[4], n, m[5]);
+    }
+  }
+  return t;
+}
 export const AREAS = {
   seguranca(r) {
     const a = r.nomes.filter(arquivoDeSegredo).map((n) => `${n} parece arquivo de segredo e não está ignorado pelo git`);
@@ -117,6 +134,70 @@ export const AREAS = {
     for (const n of notas) if (n !== 'memoria/INDICE.md' && !citadas.has(n)) a.push(`${n} não está no índice`);
     return a;
   },
+  cache(r) {
+    const arqs = r.de(CODIGO).filter((n) => !TESTE.test(n) && /\bmessages\s*\.\s*(?:create|stream)\s*\(/.test(r.ler(n)) && /anthropic|claude-/i.test(r.ler(n))), a = [];
+    for (const n of arqs) if (!/cache_control|cacheControl/.test(r.ler(n))) a.push(`${n} chama o modelo sem cache_control; confira se o começo do pedido se repete`);
+    a.push(...varrer(r, arqs, /\bsystem\b\s*[:=][^\n]{0,300}(?:new Date\(|Date\.now\(|datetime\.(?:now|utcnow)\(|randomUUID\(|uuid4\()/g, 'data, hora ou código sorteado no começo do pedido; o cache nunca acerta'));
+    if (arqs.some((n) => /cache_control|cacheControl/.test(r.ler(n))) && !r.de(CODIGO).some((n) => /cache_read_input_tokens|cacheReadInputTokens/.test(r.ler(n)))) a.push('o projeto usa cache e não lê cache_read_input_tokens; ninguém sabe se ele acerta');
+    return a;
+  },
+  dados(r) {
+    const tabelas = tabelasDe(r), nome = 'docs/dados.md', a = [];
+    if (!tabelas.size) return [];
+    if (!r.nomes.includes(nome)) return [`há ${tabelas.size} tabela(s) e falta o arquivo ${nome}`];
+    const linhas = new Map(r.ler(nome).split('\n').filter((l) => /^\|\s*`/.test(l)).map((l) => { const c = l.split('|').slice(1, -1).map((x) => x.trim()); return [c[0].replace(/`/g, '').toLowerCase(), c]; }));
+    for (const [t, { onde, corpo }] of tabelas) {
+      const c = linhas.get(t); if (!c) { a.push(`${onde} cria a tabela ${t}, que não está em ${nome}`); continue; }
+      const vazias = ['o que guarda', 'classe', 'por que guarda', 'dono', 'guarda por', 'quem vê'].filter((_, i) => !c[i + 1]);
+      if (vazias.length) a.push(`${nome}: ${t} está sem ${vazias.join(', ')}`);
+      const pessoal = [...new Set([...corpo.matchAll(PESSOAL)].map((m) => m[0].toLowerCase()))];
+      if (pessoal.length && !/pessoal|sens[ií]vel/i.test(c[2] || '')) a.push(`${onde}: ${t} tem ${pessoal.join(', ')} e não está marcada como dado pessoal`);
+    }
+    for (const t of linhas.keys()) if (!tabelas.has(t)) a.push(`${nome} descreve a tabela ${t}, que não achei no código`);
+    return a;
+  },
+  git(r) {
+    const g = (...x) => { try { return execFileSync('git', ['-C', r.raiz, ...x], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } }, a = [];
+    const base = ['main', 'master'].find((b) => g('rev-parse', '--verify', '-q', b));
+    if (base) {
+      if (!g('remote')) a.push('o repositório não tem cópia remota; o trabalho só existe nesta máquina');
+      for (const l of g('for-each-ref', '--no-merged', base, '--format=%(refname:short)|%(committerdate:unix)', 'refs/heads').split('\n').filter(Boolean)) {
+        const [b, em] = l.split('|'), dias = Math.floor((Date.now() / 1000 - em) / 86400);
+        if (dias > 7) a.push(`a branch ${b} está parada há ${dias} dias; junte, divida ou feche`);
+      }
+      const n = g('diff', '--numstat', `${base}...HEAD`).split('\n').filter((l) => l && !/lock(\.ya?ml|\.json|b)?$|\.(svg|snap)$/i.test(l)).reduce((x, l) => x + (Number(l.split('\t')[0]) || 0), 0);
+      if (n > 400) a.push(`esta branch acrescenta ${n} linhas; acima de 400, a revisão perde qualidade`);
+    }
+    for (const w of g('worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree ')).slice(1).map((l) => l.slice(9))) {
+      if (g('-C', w, 'status', '--porcelain')) a.push(`a pasta de trabalho ${w} tem alteração sem commit`);
+    }
+    if (g('tag') && !r.de(/^CHANGELOG\.md$/i).length) a.push('há versão marcada e falta o CHANGELOG.md');
+    return a;
+  },
+  projeto(r) {
+    let base; try { base = pastaDeTrabalho(r.raiz); } catch (e) { return [e.message]; }
+    if (base === r.raiz) return r.de(/^(frentes|decisoes|memoria)\//).length ? ['spec, decisão e memória estão junto do código; para tirar, use ficha.mjs projeto'] : [];
+    const g = (d, ...x) => { try { return execFileSync('git', ['-C', d, ...x], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } }, topo = g(base, 'rev-parse', '--show-toplevel'), a = [];
+    for (const n of r.de(/^(frentes|decisoes|memoria|specs?)\//)) a.push(`${n} está no repositório do código; mova para a pasta do projeto`);
+    if (!topo) a.push('a pasta do projeto não é um repositório git; o trabalho não tem histórico');
+    else if (topo === g(r.raiz, 'rev-parse', '--show-toplevel')) a.push('a pasta do projeto está no mesmo repositório do código');
+    else { if (!g(base, 'remote')) a.push('a pasta do projeto não tem cópia remota; publique num repositório privado'); if (g(base, 'status', '--porcelain')) a.push('a pasta do projeto tem alteração sem commit'); }
+    if (r.nomes.includes('.workflow-ia.local.json') && execOk(r.raiz, '.workflow-ia.local.json')) a.push('.workflow-ia.local.json está no commit; ele é desta máquina');
+    return a;
+  },
+  rust(r) {
+    const arqs = r.de(/\.rs$/).filter((n) => !/(^|\/)(tests|benches|examples|target)\/|(^|\/)(build|main|tests)\.rs$/.test(n)), raiz = r.nomes.includes('Cargo.toml') ? r.ler('Cargo.toml') : '', a = [];
+    if (!arqs.length) return ['não achei código em Rust'];
+    const semTeste = { ...r, ler: (n) => r.ler(n).split(/#\[cfg\(test\)\]/)[0].replace(/\/\/[^\n]*/g, (m) => (/SAFETY/.test(m) ? m : '')) };
+    a.push(...varrer(semTeste, arqs, /\.unwrap\(\)|\.expect\(|\b(?:panic|todo|unimplemented)!\s*\(/g, 'o programa cai aqui em vez de devolver erro'));
+    a.push(...varrer(semTeste, arqs, /\b(?:pre[cç]o|valor|saldo|total|price|amount|balance)\w*\s*:\s*(?:Option<)?f(?:32|64)\b/gi, 'dinheiro em ponto flutuante; use inteiro na menor unidade'));
+    a.push(...varrer(semTeste, arqs, /\bquery(?:_as|_scalar)?(?:::<[^(]*>)?\(\s*&?format!/g, 'consulta montada com texto; passe o valor como parâmetro'));
+    a.push(...varrer(semTeste, arqs, /#\[allow\(/g, 'aviso desligado; conserte ou use expect com o motivo'));
+    a.push(...varrer(semTeste, arqs, /(?<!SAFETY[^\n]*\n\s*)\bunsafe\s*\{/g, 'bloco unsafe sem comentário SAFETY logo acima'));
+    if (raiz && !/^\[(?:workspace\.)?lints\b/m.test(raiz)) a.push('Cargo.toml não define lints; a regra fica só na boa vontade');
+    if (!r.de(/^rust-toolchain(\.toml)?$/).length) a.push('falta rust-toolchain.toml; cada máquina compila com uma versão');
+    return a;
+  },
 };
 
 export function medirBusca(linhas) {
@@ -141,7 +222,9 @@ function principal([area, alvo = '.']) {
     return;
   }
   if (!Object.hasOwn(AREAS, area || '')) { console.error(`Uso: verificar.mjs <${[...Object.keys(AREAS), 'rag'].join('|')}> [pasta]`); process.exitCode = 2; return; }
-  const achados = AREAS[area](abrir(resolve(alvo)));
+  let onde = resolve(alvo);
+  if (['arquitetura', 'memoria'].includes(area)) try { onde = pastaDeTrabalho(onde); } catch (e) { console.error(`Não conferi: ${e.message}.`); process.exitCode = 2; return; }
+  const achados = AREAS[area](abrir(onde));
   console.log(achados.length ? `${achados.length} ponto(s) para olhar em ${area}:\n${achados.map((x) => `- ${x}`).join('\n')}` : `Nenhum sinal de problema em ${area}. Siga com a parte que só uma pessoa confere.`);
   process.exitCode = achados.length ? 1 : 0;
 }

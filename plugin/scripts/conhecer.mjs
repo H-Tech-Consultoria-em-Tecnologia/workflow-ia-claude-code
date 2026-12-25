@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { esconderSegredos } from './segredos.mjs';
 import { drift } from './skills.mjs';
-import { acharRaiz } from './trilha.mjs';
+import { acharRaiz, pastaDeTrabalho } from './trilha.mjs';
 
 const FORA = /(^|\/)(node_modules|vendor|dist|build|target|\.next|coverage|\.venv)\//;
 const RUIDO = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|Cargo\.lock|poetry\.lock|uv\.lock|go\.sum|composer\.lock|Gemfile\.lock|CHANGELOG\.md|STATE\.md)$|\.(png|jpe?g|svg|ico|snap|woff2?|pdf)$|^(frentes|memoria|\.workflow-ia)\//i;
@@ -56,11 +56,12 @@ export function conhecer(raiz) {
     .filter((x) => semTeste(x.par[0]) !== semTeste(x.par[1])) // código e o próprio teste: óbvio
     .filter((x) => x.vezes >= 4 && x.taxa >= 0.7).sort((a, b) => b.vezes - a.vezes).slice(0, 8);
 
-  const retrato = ler('memoria/projeto.md').match(/[Ff]eito no commit ([0-9a-f]{7,40})/)?.[1];
+  const interno = (n) => { try { return readFileSync(join(pastaDeTrabalho(raiz), 'memoria', n), 'utf8'); } catch { return ''; } };
+  const retrato = interno('projeto.md').match(/[Ff]eito no commit ([0-9a-f]{7,40})/)?.[1];
   const depois = retrato ? git('rev-list', '--count', `${retrato}..HEAD`) : null;
   const instrucoes = ['CLAUDE.md', 'AGENTS.md', '.mcp.json'].filter((n) => existsSync(join(raiz, n)));
   const regras = existsSync(join(raiz, '.claude', 'rules')) ? readdirSync(join(raiz, '.claude', 'rules')).length : 0;
-  return { git: lista !== null, arquivos: arquivos.length, testes: arquivos.filter((n) => /\.(test|spec)\.|_test\.|(^|\/)(tests?|testes|__tests__)\//.test(n)).length, bases: [...bases].sort(), comandos, sensiveis, commits: blocos.length, consertos, desfeitos: desfeitos.slice(0, 8), juntos, instrucoes, regras, skills: drift(raiz), errosDaIa: ler('memoria/erros-da-ia.md').split('\n').filter((l) => l.startsWith('- ')).slice(-10).map(limpar), retrato: retrato ? { commit: retrato, atras: depois === null ? null : +depois } : null, hoje: git('rev-parse', '--short=12', 'HEAD')?.trim() };
+  return { git: lista !== null, arquivos: arquivos.length, testes: arquivos.filter((n) => /\.(test|spec)\.|_test\.|(^|\/)(tests?|testes|__tests__)\//.test(n)).length, bases: [...bases].sort(), comandos, sensiveis, commits: blocos.length, consertos, desfeitos: desfeitos.slice(0, 8), juntos, instrucoes, regras, skills: drift(raiz), errosDaIa: interno('erros-da-ia.md').split('\n').filter((l) => l.startsWith('- ')).slice(-10).map(limpar), retrato: retrato ? { commit: retrato, atras: depois === null ? null : +depois } : null, hoje: git('rev-parse', '--short=12', 'HEAD')?.trim() };
 }
 const semTeste = (n) => n.split('/').pop().replace(/[._](test|spec)(?=\.)/, '').replace(/^test_/, '');
 const limpar = (t) => esconderSegredos(t).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]').replace(/\s+/g, ' ').slice(0, 110);

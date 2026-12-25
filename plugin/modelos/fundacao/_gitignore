@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+node_modules/
+target/
+dist/
+.workflow-ia/
+.workflow-ia.local.json

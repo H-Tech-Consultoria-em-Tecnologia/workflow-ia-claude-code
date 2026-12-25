@@ -6,6 +6,8 @@ user-invocable: false
 
 # Arquitetura: decidir sabendo como voltar
 
+Os caminhos `frentes/`, `decisoes/` e `memoria/` ficam na pasta que `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs" onde` mostra, fora do repositório do código.
+
 ## Primeiro, o sinal
 
 Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/verificar.mjs" arquitetura`. O script aponta onde olhar. Zero achado não prova que está bom.
@@ -17,7 +19,8 @@ Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/verificar.mjs" arquitetura`. O script 
 3. Prefira o que o time já opera. Peça nova precisa de dono e de quem a conserte de madrugada.
 4. Uma regra de negócio mora num lugar só. Tela, rota e ferramenta da IA chamam a mesma função.
 5. Para toda tarefa agendada, responda: se falhar hoje, quem refaz amanhã? Rodar duas vezes estraga algo?
-6. "Rever quando" pede um sinal concreto, como "passar de mil pedidos por dia".
+6. Projeto do zero, ou sem camada nenhuma, começa pela skill `fundacao`.
+7. "Rever quando" pede um sinal concreto, como "passar de mil pedidos por dia".
 
 ## O caso que criou esta regra
 

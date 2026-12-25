@@ -1,9 +1,9 @@
 {
   "name": "workflow-ia",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "Workflow IA by H.Tech: um comando que conduz quem desenvolve com IA, do problema real até a pessoa usar. Trilhas pelo risco, teste que é testado, revisor separado e aceite humano.",
   "author": { "name": "H.Tech", "url": "https://www.htech.technology" },
   "homepage": "https://www.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia",
   "license": "Apache-2.0",
-  "keywords": ["claude-code", "spec-driven-development", "guardrails", "hooks", "skills", "portugues", "ai-coding", "code-review", "rag", "observability", "obsidian", "knowledge-base", "second-brain"]
+  "keywords": ["claude-code", "spec-driven-development", "guardrails", "hooks", "skills", "portugues", "ai-coding", "code-review", "rag", "observability", "obsidian", "knowledge-base", "second-brain", "prompt-caching", "evals", "statusline", "output-style", "rust", "data-governance", "gitflow", "documentation"]
 }

@@ -6,6 +6,8 @@ user-invocable: false
 
 # Ensinar: o que fica depois do projeto
 
+Os caminhos `frentes/`, `decisoes/` e `memoria/` ficam na pasta que `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs" onde` mostra, fora do repositório do código.
+
 1. Escreva um guia de uma página para a pessoa do Campo: quando usar, os passos e o que fazer se der errado. Use as palavras dela e passe o texto pela skill `professor`.
 2. Escreva a lição em uma frase, com o fato que a provou. "Comunicar melhor" não é lição.
 3. Leia `memoria/erros-da-ia.md`, se existir. Assunto repetido vai para a skill `forjar`.

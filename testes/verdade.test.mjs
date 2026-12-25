@@ -53,6 +53,6 @@ test('texto: acusa cada vício e deixa passar frase simples', () => {
   for (const t of ['O login falha porque a sessão vence em cinco minutos.', 'O sistema não é apenas leitura.', '`solução robusta`', '```\nrobusto\n```', 'Um [estudo](https://a.com) achou falha em 26%.', '# Comece', 'O fator crítico é o prazo.']) assert.equal(v(t), '', t);
 });
 test('o kit segue a própria régua de texto', () => {
-  const arqs = ['README.md', 'docs/guia.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md', 'ORIGEM.md', 'MARCA.md', 'plugin/README.md', ...readdirSync(P('plugin/skills')).filter((n) => n !== 'professor').map((n) => `plugin/skills/${n}/SKILL.md`)];
+  const arqs = ['README.md', 'docs/guia.md', 'docs/arquitetura.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md', 'ORIGEM.md', 'MARCA.md', 'plugin/README.md', ...readdirSync(P('plugin/skills')).filter((n) => n !== 'professor').map((n) => `plugin/skills/${n}/SKILL.md`)];
   const r = arqs.flatMap((n) => revisarTexto(readFileSync(P(n), 'utf8')).map((x) => `${n}:${x.linha} ${x.msg}: ${x.trecho}`)); assert.deepEqual(r, []);
 });

@@ -1,0 +1,9 @@
+[package]
+name = "dominio"
+description = "Regras do negócio. Sem banco, rede, relógio ou tela."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

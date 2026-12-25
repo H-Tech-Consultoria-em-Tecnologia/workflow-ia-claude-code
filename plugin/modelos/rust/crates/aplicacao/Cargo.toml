@@ -1,0 +1,12 @@
+[package]
+name = "aplicacao"
+description = "Casos de uso e as portas que eles pedem ao mundo."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+dominio = { path = "../dominio" }
+
+[lints]
+workspace = true

@@ -2,11 +2,12 @@
 // Raio-x: sete perguntas sobre o repositório, respondidas nesta máquina, sem rede. Copyright 2026 H.Tech. Apache-2.0.
 //   raio-x.mjs [pasta] [--json]
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { conferir } from './ficha.mjs';
+import { pastaDeTrabalho } from './trilha.mjs';
 import { acharSegredos, arquivoDeSegredo } from './segredos.mjs';
 
 const BEM = 'Bem', ATENCAO = 'Atenção', NAO = 'Não deu para ver';
@@ -30,8 +31,9 @@ export function examinar(raiz, casa = process.env.CLAUDE_CONFIG_DIR || join(home
   const testes = arqs.filter((a) => /\.(test|spec)\.[cm]?[jt]sx?$|_test\.(py|go|rs)$|(^|\/)test_[^/]+\.py$|(^|\/)(tests?|testes|__tests__)\/.+\.([cm]?[jt]sx?|py|rs|go)$/.test(a)).length;
   const trava = tem(/(^|\/)(package-lock\.json|bun\.lockb?|composer\.lock|yarn\.lock|go\.sum|pnpm-lock\.yaml|uv\.lock|Cargo\.lock|Gemfile\.lock|poetry\.lock)$/);
   const lista = tem(/(^|\/)(package\.json|Cargo\.toml|pyproject\.toml|requirements\.txt|go\.mod|Gemfile|composer\.json)$/);
-  const fichas = arqs.filter((a) => /^frentes\/[^/]+\.md$/.test(a));
-  const prontas = fichas.filter((a) => !conferir(ler(a), raiz, 'especificar')).length;
+  let daqui = raiz; try { daqui = pastaDeTrabalho(raiz); } catch { /* pasta do projeto ausente nesta máquina */ }
+  const pf = join(daqui, 'frentes'), fichas = existsSync(pf) ? readdirSync(pf).filter((a) => a.endsWith('.md')) : [];
+  const prontas = fichas.filter((a) => !conferir(readFileSync(join(pf, a), 'utf8'), raiz, 'especificar')).length;
   const guarda = guardaLigada(raiz, casa);
   const seg = nomes.length + chaves.length;
   return [

@@ -88,7 +88,7 @@ Rode `/workflow-ia:auditar`. Ele mostra o que a IA fez, o que foi barrado, quem 
 
 - Cada registro leva a marca do anterior. Se alguém muda ou apaga um no meio, a conta não fecha.
 - Senha e chave conhecidas são escondidas antes de gravar.
-- A trilha fica em `.workflow-ia/trilha.jsonl`, nesta máquina, fora do commit. O aceite vai no commit, dentro da ficha.
+- A trilha fica em `.workflow-ia/trilha.jsonl`, nesta máquina, fora do commit. O aceite vai dentro da ficha, no commit da pasta do projeto.
 - Projeto que não usa o fluxo não ganha trilha.
 
 ## A IA não pode só dizer que fez
@@ -163,6 +163,53 @@ A mesma pergunta volta toda semana, e só uma pessoa sabe responder. Rode `/work
 
 São arquivos de texto na sua pasta. Se você deixar de usar o plugin ou o Obsidian, eles continuam abrindo. A página de entrada traz uma linha de crédito com link para a H.Tech, que você pode apagar.
 
+## Repositório limpo: a pasta do projeto
+
+Fluxo com spec costuma encher o repositório de arquivo que não é produto. Aqui, a primeira ficha cria uma pasta ao lado: `loja` ganha `loja-projeto`.
+
+| Fica no código | Fica na pasta do projeto |
+|---|---|
+| Código, testes, README, tutorial e arquitetura | `frentes/`: a spec e a prova de cada trabalho |
+| Registro de mudanças | `decisoes/`: o que foi decidido e recusado |
+| Regras curtas para a IA | `memoria/`: o que o time e a IA aprenderam |
+
+- O caminho fica em `.workflow-ia.local.json`, só na sua máquina. Ele e a trilha entram na lista local do git, sem mexer no seu `.gitignore`.
+- Mais de uma cópia de trabalho do mesmo repositório divide a mesma pasta.
+- Para usar outro lugar, `ficha.mjs projeto ../time/loja`. Se já havia ficha no código, esse comando leva junto.
+- Para dividir com o time, publique a pasta num repositório privado. Cada pessoa aponta para a cópia dela.
+- Prefere tudo junto? Ponha `"pastaDoProjeto": false` no `.workflow-ia.json`.
+
+`verificar.mjs projeto` acusa spec que foi parar no código. A documentação gerada nunca copia nada de lá. O nosso `exemplo/` guarda a ficha junto só para você poder ler.
+
+## Projeto novo, com base sólida
+
+Rode `/workflow-ia:fundacao`. Ele cria só o que falta, sem escrever por cima de nada:
+
+- `CLAUDE.md` com dez regras curtas, em vez de um manual que ninguém lê;
+- arquitetura em camadas, com o negócio isolado de banco, rede e tela;
+- `docs/dados.md`, com classe, motivo, dono e prazo de cada tabela;
+- tutorial, glossário e registro de mudanças, com a decisão e a memória na pasta do projeto.
+
+Com `--rust`, vem também um esqueleto que compila sem baixar nada. Ele traz dinheiro em número inteiro, erro com código fixo e banco que separa as contas. Um teste reprova quando alguém põe dependência no domínio.
+
+## Documentação que sabe quando ficou velha
+
+Com `"docs": "vivas"` no `.workflow-ia.json`, listas como comandos, decisões, tabelas e mapa se refazem no fim de cada resposta. Explicação não se gera: a página diz que arquivos ela vigia, e o fluxo avisa quando eles mudam. Só uma pessoa confirma que releu.
+
+## Cache, contexto e linha de status
+
+A skill `cache` ensina a ordem do pedido, onde marcar e como provar que o cache acerta, com a [página oficial](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) como fonte. No código, um script acha chamada sem cache e data no começo do pedido.
+
+`/workflow-ia:statusline` mostra isso na tela enquanto você trabalha. A instalação guarda a linha antiga, e `remover` devolve.
+
+## Avaliar a IA
+
+`/workflow-ia:avaliar` monta casos a partir de erros reais, com três grupos: o que não pode quebrar, o que ainda é difícil e a reserva que ninguém olha. O placar mostra o que passa sempre, o que oscila e onde a própria avaliação é fraca. O método segue o [guia da Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
+
+## Git com agentes
+
+Uma branch principal, branches curtas, uma pasta por agente e PR de até 400 linhas. A pessoa junta. Um script aponta branch parada, alteração solta e repositório sem cópia remota.
+
 ## Skills que não mudam sozinhas
 
 Um [estudo com 42 mil skills públicas](https://arxiv.org/abs/2601.10338) achou ao menos uma falha de segurança em 26% delas. Aqui, uma skill do seu projeto só é aprovada depois de passar por quatro portas:
@@ -174,6 +221,29 @@ Um [estudo com 42 mil skills públicas](https://arxiv.org/abs/2601.10338) achou 
 
 Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, agentes e conectores do projeto também são vigiados: a mudança é avisada na abertura da conversa.
 
+## O que ele não faz
+
+- **As guardas reduzem erro; não são garantia.** Elas leem o texto do comando. Um programa com nome inocente, que publica por dentro, passa. A proteção de verdade é a IA não ter a chave de produção: separe a chave, o ambiente e a cópia do banco.
+- Elas valem para o que a IA pede ao Claude Code, com o plugin ligado. Não cobrem o seu terminal.
+- A guarda de teste olha as ferramentas de edição. Teste mudado por comando de shell não passa por ela.
+- A frase registra o nome que foi digitado. Ela não prova quem estava no teclado.
+- A trilha acusa mudança no meio. Quem tem acesso à máquina pode refazer o arquivo inteiro; o aceite no commit ajuda a perceber.
+- O placar dos casos de uma skill é contado pela IA. Leia os casos antes de aprovar.
+- A trilha é sugerida por palavras e caminhos. Risco escrito de outro jeito pode escapar; por isso a pessoa confirma.
+- A quebra de propósito testa até seis linhas de um arquivo. Ela mostra teste fraco, mas não prova que o teste é completo.
+- O revisor também é uma IA. Ele erra e deixa passar.
+- A conferência da resposta pega poucos tipos de afirmação. Causa, número, link e explicação errados passam por ela. Se a IA trabalhou em outra pasta, arquivo e commit não são conferidos. Teste rodado por um comando com outro nome pode gerar aviso à toa.
+- O script de texto procura vícios conhecidos em português. Texto limpo pode ser falso, e ele não diz quem escreveu.
+- O histórico só ajuda se os commits dizem quando é conserto (`fix:`, `corrige`). Arquivo muito consertado pode ser só arquivo muito usado.
+- O cérebro não controla quem vê cada página: quem abre a pasta lê tudo. O que ele não reconhece como senha passa pela conferência.
+- As verificações acham sinais. Zero achado não prova que está bom.
+- Os testes automáticos rodam no Linux, no Windows e no Mac. O uso real, com o Claude Code aberto, só foi feito no Linux. Codex e Cursor não foram testados.
+- No PowerShell, a guarda conhece os comandos comuns. Chamada direta ao .NET e nome abreviado de outro jeito podem passar.
+- É uma versão nova. Os testes são automáticos e em sessões nossas; ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
+- `docs/dados.md` organiza a governança. Ele não substitui o jurídico, e coluna com nome incomum pode passar sem aviso.
+- O esqueleto em Rust é um começo: não traz rota, tela nem ligação com o banco.
+- O estilo Claro orienta a resposta. Ele não garante que toda frase saia assim.
+
 ## Quanto pesa
 
-As descrições que entram em toda conversa somam cerca de 1525 tokens. Uma skill inteira tem, em média, 446 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
+As descrições que entram em toda conversa somam cerca de 2086 tokens. Uma skill inteira tem, em média, 490 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.

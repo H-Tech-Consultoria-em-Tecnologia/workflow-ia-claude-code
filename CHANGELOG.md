@@ -1,5 +1,16 @@
 # Mudanças
 
+## 2.5.0
+
+- **Repositório limpo:** spec, decisão e memória nascem numa pasta ao lado do código. Quem já guardava no código continua igual; `ficha.mjs projeto` leva para fora.
+- **Fundação de projeto:** `/workflow-ia:fundacao` cria regras, arquitetura, dados, tutorial e, se você quiser, um esqueleto em Rust testado.
+- **Linha de status:** `/workflow-ia:statusline` mostra contexto, cache, limite e trabalho sem aceite.
+- **Avaliação de IA:** `/workflow-ia:avaliar`, com placar e comparação entre versões.
+- **Estilo de saída Claro:** resposta em português direto, sem prosa de IA.
+- **Skills novas que entram sozinhas:** cache, Rust, dados, git e documentar.
+- **Documentação viva:** blocos que se refazem e página que avisa quando o código mudou.
+- **Conserto:** num repositório com vários projetos, a mudança em um não conta mais como risco em outro.
+
 ## 2.4.1
 
 - **Segurança, no Windows:** a guarda agora vigia a ferramenta PowerShell e reconhece arquivo de segredo em caminho com barra invertida. Nas versões 2.3.0 e 2.4.0, os dois passavam sem conferência. Atualize.

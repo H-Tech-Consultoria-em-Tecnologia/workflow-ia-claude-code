@@ -20,6 +20,8 @@ Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/verificar.mjs" contexto-tokens`. O scr
 6. **Conversa longa termina em ficha.** Grave o estado, abra outra e siga dela.
 7. **Meça antes e depois** com a mesma tarefa. Economia que obriga a refazer sai mais cara.
 
+O que se repete pode custar um décimo: veja a skill `cache`. Para acompanhar na tela, a skill `statusline`.
+
 A contagem do script é estimativa: quatro letras por token. Ela serve para comparar versões, não para prever a conta.
 
 ## O caso que criou esta regra

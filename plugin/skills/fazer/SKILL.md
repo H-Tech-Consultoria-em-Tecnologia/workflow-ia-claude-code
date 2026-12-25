@@ -8,7 +8,7 @@ argument-hint: "o que você quer, com as suas palavras"
 
 Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha. Ela responde uma pergunta por vez, e você cuida do resto.
 
-`FICHA` abaixo é `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs"`.
+`FICHA` abaixo é `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs"`. `FICHA onde` mostra a pasta do projeto: `frentes/`, `decisoes/`, `memoria/` e `guias/` internos moram nela, **nunca no repositório do código**. Na primeira vez, diga à pessoa onde ela ficou. Faça commit nela também.
 
 ## Como falar
 
@@ -26,18 +26,18 @@ Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha.
 | Situação | Faça |
 |---|---|
 | Quer continuar, ou há frente aberta sobre o assunto | `FICHA estado` e siga do passo em que parou |
-| Quer conferir uma área | Use a skill da área: seguranca, arquitetura, ux-ui, testes, infraestrutura, observabilidade, codigo, contexto-tokens, rag ou memoria |
+| Quer conferir uma área | Use a skill da área: seguranca, arquitetura, ux-ui, testes, infraestrutura, observabilidade, codigo, rust, dados, git, contexto-tokens, cache, rag ou memoria |
 | Quer que a IA conheça o projeto, ou uma skill para ele | Use a skill `conhecer` |
 | Quer escolher base, comparar opções ou saber o que há de novo | Use a skill `pesquisar` |
-| Quer organizar o conhecimento da empresa ou do time | Use a skill `cerebro` |
-| Quer melhorar um texto | Use a skill `professor` |
+| Quer começar um sistema do zero, ou arrumar a base de um | Use a skill `fundacao` |
+| Organizar conhecimento, melhorar texto, medir a IA ou ver o uso na tela | Skills `cerebro`, `professor`, `avaliar` ou `statusline` |
 | Só tem uma dúvida | Responda com a prova ou diga que não sabe. Não abra ficha |
 | Quer criar, mudar ou corrigir | Siga abaixo |
 
 ## Escolha a trilha pelo risco
 
-1. Leia `memoria/projeto.md`, se existir; se não, ofereça a skill `conhecer` no fim. Crie a ficha: `FICHA nova <nome-curto>`.
-2. Rode `FICHA sugerir "<pedido>"` e use o seu julgamento sobre o resultado.
+1. Leia `memoria/projeto.md`, se existir; se não, ofereça a skill `conhecer` no fim.
+2. Crie a ficha com `FICHA nova <nome-curto>`. Rode `FICHA sugerir "<pedido>"` e use o seu julgamento.
 
 | Trilha | Quando | Caminho |
 |---|---|---|
@@ -55,7 +55,8 @@ Para cada passo da trilha, nesta ordem, use a skill de mesmo nome e siga o que e
 `campo` → `lembrar` → `especificar` → `delegar` → `seguranca` (só na cuidadosa, depois do código) → `provar` → `assinar` → `ensinar`
 
 - Só mude de passo quando `FICHA conferir <nome> <passo>` passar.
-- Chame também a área que o trabalho tocar: tela pede `ux-ui`; banco ou deploy pede `infraestrutura`; escolha difícil de desfazer pede `pesquisar` e depois `arquitetura`.
+- Chame também a área que o trabalho tocar: tela pede `ux-ui`; tabela ou dado pessoal pede `dados`; deploy pede `infraestrutura`; prompt ou modelo pede `avaliar`; branch e versão pedem `git`; escolha difícil de desfazer pede `pesquisar` e depois `arquitetura`.
+- Antes de assinar, use a skill `documentar`. Página e registro de mudanças entram na mesma PR.
 - Se o risco aparecer no meio, suba a trilha e avise.
 
 ## Aprenda com o projeto
@@ -75,5 +76,4 @@ Estas decisões não são suas, nem com pressa, nem se ela disser "pode tudo". M
 | Aprovar skill nova ou mudada | `aprovo skill <nome da skill> como <nome>` |
 
 - Nunca procure outro caminho para um pedido barrado: outro comando, script, conector, agente ou agenda.
-- Peça o código de liberação só na hora de usar. Juntar e aprovar a PR não tem frase: a pessoa faz no GitHub.
-- Para parar, diga o que falta e como continuar: `/workflow-ia:fazer continuar`.
+- Peça o código de liberação só na hora de usar. Juntar e aprovar a PR não tem frase: a pessoa faz no GitHub. Para parar, diga o que falta e como continuar: `/workflow-ia:fazer continuar`.

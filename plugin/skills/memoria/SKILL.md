@@ -6,6 +6,8 @@ user-invocable: false
 
 # Memória: guardar pouco e manter vivo
 
+Os caminhos `frentes/`, `decisoes/` e `memoria/` ficam na pasta que `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs" onde` mostra, fora do repositório do código.
+
 ## Primeiro, o sinal
 
 Rode `node "${CLAUDE_PLUGIN_ROOT}/scripts/verificar.mjs" memoria`. O script aponta onde olhar. Zero achado não prova que está bom.

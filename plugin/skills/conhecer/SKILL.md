@@ -6,6 +6,8 @@ argument-hint: "o que mais incomoda neste projeto (opcional)"
 
 # Conhecer: o projeto primeiro, a skill depois
 
+Os caminhos `frentes/`, `decisoes/` e `memoria/` ficam na pasta que `node "${CLAUDE_PLUGIN_ROOT}/scripts/ficha.mjs" onde` mostra, fora do repositório do código.
+
 Skill genérica repete o que a IA já sabe. A que ajuda guarda o que só este projeto ensinou. Tudo aqui parte de prova: arquivo, commit ou resposta da pessoa.
 
 ## 1. Leia

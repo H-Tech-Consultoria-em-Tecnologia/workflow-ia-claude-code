@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { acharRaiz } from './trilha.mjs';
+import { acharRaiz, garantirTrabalho, pastaDeTrabalho } from './trilha.mjs';
 
 const VEREDITOS = ['use', 'teste', 'espere', 'evite'], TIPOS = ['pratica', 'stack', 'tendencia'];
 const DIA = 864e5, data = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? Date.parse(`${s}T00:00:00Z`) : NaN);
@@ -26,7 +26,7 @@ export function conferirItem(x, agora = Date.now()) {
   return e;
 }
 export function juntos(raiz, agora = Date.now()) {
-  const p = join(raiz, 'memoria', 'radar.json'), casa = existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : [];
+  const p = join(pastaDeTrabalho(raiz), 'memoria', 'radar.json'), casa = existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : [];
   const m = new Map(doKit().map((x) => [x.nome, x])); for (const x of casa) m.set(x.nome, { ...x, daqui: true });
   return [...m.values()].map((x) => ({ ...x, vencido: data(x.vale_ate) < agora }));
 }
@@ -36,8 +36,8 @@ function principal([cmd, a, b]) {
   if (cmd === 'juntar' && a) {
     const novos = [JSON.parse(readFileSync(a, 'utf8'))].flat(), ruins = novos.flatMap((x) => conferirItem(x).map((m) => `${x.nome || 'item sem nome'}: ${m}`));
     if (ruins.length) { console.error(ruins.map((x) => `- ${x}`).join('\n')); process.exitCode = 1; return; }
-    const p = join(raiz, 'memoria', 'radar.json'), m = new Map((existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : []).map((x) => [x.nome, x]));
-    novos.forEach((x) => m.set(x.nome, x)); mkdirSync(join(raiz, 'memoria'), { recursive: true }); writeFileSync(p, `${JSON.stringify([...m.values()], null, 2)}\n`);
+    const p = join(pastaDeTrabalho(raiz), 'memoria', 'radar.json'), m = new Map((existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : []).map((x) => [x.nome, x]));
+    novos.forEach((x) => m.set(x.nome, x)); mkdirSync(join(garantirTrabalho(raiz), 'memoria'), { recursive: true }); writeFileSync(p, `${JSON.stringify([...m.values()], null, 2)}\n`);
     console.log(`${novos.length} item(ns) no radar do projeto.`); return;
   }
   if (cmd !== 'ver') { console.error('Uso: radar.mjs ver [pratica|stack|tendencia] [palavra] | juntar <arquivo.json>'); process.exitCode = 2; return; }

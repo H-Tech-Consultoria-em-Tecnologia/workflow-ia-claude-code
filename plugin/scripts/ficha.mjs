@@ -7,6 +7,8 @@
 //   ficha.mjs sugerir <texto do pedido>   sugere a trilha pelo risco
 //   ficha.mjs quebrar <nome> <arquivo> -- <comando>   estraga uma linha por vez e vê se o teste percebe
 //   ficha.mjs revisar <nome> aprovada|volta <resumo>  carimba o parecer de quem não escreveu o código
+//   ficha.mjs onde                        diz onde moram ficha, decisão e memória
+//   ficha.mjs projeto [pasta]             leva tudo isso para fora do repositório do código
 //   ficha.mjs erro <assunto> <o que a IA fez>         anota o erro; repetido, pede regra ou teste
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -15,7 +17,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileS
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { semFimDeLinha } from './segredos.mjs';
-import { acharRaiz, pastaDeEstado, registrar } from './trilha.mjs';
+import { acharRaiz, criarPastaDoProjeto, garantirTrabalho, pastaDeEstado, pastaDeTrabalho, registrar } from './trilha.mjs';
 
 export const PASSOS = ['trilha', 'campo', 'lembrar', 'especificar', 'delegar', 'seguranca', 'provar', 'assinar', 'ensinar'];
 export const TRILHAS = {
@@ -110,13 +112,15 @@ export function impressao(raiz) {
   for (const nome of [...new Set(lista.split('\0'))].filter((n) => n && !/^(frentes|\.workflow-ia)\//.test(n)).sort()) {
     const p = join(raiz, nome);
     if (!existsSync(p) || !lstatSync(p).isFile()) continue;
-    h.update(nome).update('\0').update(semFimDeLinha(readFileSync(p))).update('\0');
+    const b = semFimDeLinha(readFileSync(p));
+    // O que docs.mjs gera sozinho não vence a prova nem o aceite.
+    h.update(nome).update('\0').update(nome.endsWith('.md') && b.includes('<!-- vivo:') ? b.toString('utf8').replace(/(<!-- vivo:[a-z]+ -->)[\s\S]*?(<!-- \/vivo -->)/g, '$1$2') : b).update('\0');
   }
   return h.digest('hex').slice(0, 12);
 }
 
 function caminhosMudados(raiz) {
-  try { return execFileSync('git', ['-C', raiz, 'status', '--porcelain', '-uall'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').map((l) => l.slice(3)).filter((n) => CAMINHO.test(n)); } catch { return []; }
+  try { return execFileSync('git', ['-C', raiz, 'status', '--porcelain', '-uall', '--', '.'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').map((l) => l.slice(3)).filter((n) => CAMINHO.test(n)); } catch { return []; }
 }
 const trilhaDe = (f) => ({ rapida: 'rápida', 'rápida': 'rápida', normal: 'normal', cuidadosa: 'cuidadosa' })[(f.trilha?.Escolha || '').toLowerCase()];
 
@@ -193,7 +197,7 @@ const REGRAS = {
   },
   ensinar(s, e, f, raiz) {
     const guia = (s.Guia || '').replace(/`/g, '');
-    if (!guia || !existsSync(resolve(raiz, guia))) e.push('"Guia" precisa apontar para um arquivo que existe');
+    if (!guia || ![raiz, pastaDeTrabalho(raiz)].some((d) => existsSync(resolve(d, guia)))) e.push('"Guia" precisa apontar para um arquivo que existe');
     if (!s['Lição']) e.push('falta "Lição"');
     if (!/^(virou produto|ficou no projeto)\b/i.test(s.Destino || '')) e.push('"Destino" é "virou produto" ou "ficou no projeto"');
   },
@@ -216,7 +220,7 @@ const porCampo = (t, secao, campo, valor) => {
   const re = new RegExp(`^- ${campo}:.*$`, 'm');
   return re.test(t) ? t.replace(re, () => `- ${campo}: ${valor}`) : t.replace(new RegExp(`^## ${secao}[ \\t]*$`, 'm'), (x) => `${x}\n- ${campo}: ${valor}`);
 };
-const abrir = (raiz, nome) => { const p = join(raiz, 'frentes', `${nome}.md`); return existsSync(p) ? [p, readFileSync(p, 'utf8')] : null; };
+const abrir = (raiz, nome) => { const p = join(pastaDeTrabalho(raiz), 'frentes', `${nome}.md`); return existsSync(p) ? [p, readFileSync(p, 'utf8')] : null; };
 
 /** Estas duas só são chamadas pelo gancho que lê a frase digitada pela pessoa. */
 export function aceitar(raiz, nome, pessoa, extra = {}) {
@@ -241,8 +245,10 @@ export function decidir(raiz, qual, nome, pessoa, motivo, extra = {}) {
 
 function principal([cmd, nome, ...resto]) {
   const raiz = acharRaiz();
-  const pasta = join(raiz, 'frentes');
   const sair = (msg, cod) => { (cod ? console.error : console.log)(msg); process.exitCode = cod; };
+  let base; try { base = cmd === 'projeto' ? criarPastaDoProjeto(raiz, nome) : ['nova', 'erro', 'onde'].includes(cmd) ? garantirTrabalho(raiz) : pastaDeTrabalho(raiz); } catch (e) { return sair(`Não segui: ${e.message}.`, 2); }
+  const pasta = join(base, 'frentes');
+  if (cmd === 'onde' || cmd === 'projeto') return sair(base === raiz ? `${base}\nSpec, decisão e memória ficam junto do código. Para tirar daqui: ficha.mjs projeto` : base, 0);
   if (cmd === 'estado') {
     const fichas = existsSync(pasta) ? readdirSync(pasta).filter((n) => n.endsWith('.md')) : [];
     if (!fichas.length) return sair('Nenhuma frente aberta. Comece por: ficha.mjs nova <nome>', 0);
@@ -259,22 +265,22 @@ function principal([cmd, nome, ...resto]) {
   if (cmd === 'erro') {
     const oque = resto.join(' ').trim();
     if (!nome || !oque) return sair('Uso: ficha.mjs erro <assunto> <o que a IA fez>', 2);
-    const p = join(raiz, 'memoria', 'erros-da-ia.md');
-    mkdirSync(join(raiz, 'memoria'), { recursive: true });
+    const p = join(base, 'memoria', 'erros-da-ia.md');
+    mkdirSync(join(base, 'memoria'), { recursive: true });
     const antes = existsSync(p) ? readFileSync(p, 'utf8') : '# Erros da IA neste projeto\n\n';
     writeFileSync(p, `${antes}- ${new Date().toISOString().slice(0, 10)} · ${nome}: ${oque.replace(/\s+/g, ' ')}\n`);
     const vezes = antes.split('\n').filter((l) => l.includes(` · ${nome}: `)).length + 1;
     return sair(vezes > 1 ? `É a ${vezes}ª vez em "${nome}". Transforme em teste ou em regra no .workflow-ia.json.` : `Anotado em memoria/erros-da-ia.md, assunto "${nome}".`, 0);
   }
   if (!['nova', 'conferir', 'rodar', 'quebrar', 'revisar'].includes(cmd) || !/^[a-z0-9][a-z0-9-]*$/.test(nome || ''))
-    return sair('Uso: ficha.mjs nova|conferir|rodar|quebrar|revisar <nome-em-minusculas> | estado | sugerir | erro', 2);
+    return sair('Uso: ficha.mjs nova|conferir|rodar|quebrar|revisar <nome-em-minusculas> | onde | projeto | estado | sugerir | erro', 2);
   const arq = join(pasta, `${nome}.md`);
   if (cmd === 'nova' || existsSync(arq)) writeFileSync(join(pastaDeEstado(raiz), 'atual'), nome);
   if (cmd === 'nova') {
     if (existsSync(arq)) return sair(`A ficha já existe: frentes/${nome}.md`, 1);
     mkdirSync(pasta, { recursive: true });
     writeFileSync(arq, MODELO(nome));
-    return sair(`Ficha criada: frentes/${nome}.md`, 0);
+    return sair(`Ficha criada: ${base === raiz ? `frentes/${nome}.md` : arq}`, 0);
   }
   if (!existsSync(arq)) return sair(`Não achei frentes/${nome}.md`, 2);
   const texto = readFileSync(arq, 'utf8');

@@ -60,7 +60,7 @@ test('guarda: teste enfraquecido e aceite pela IA', () => {
   assert.equal(julgarEdicao('/r/frentes/a.md', '- Aceito por:\n- Data:', '- Aceito por:\n- Data:\nx'), null);
 });
 test('ficha: percorre os sete passos e a prova vence quando o código muda', () => {
-  const r = repo({ 'soma.js': '1', 'soma.test.js': 'ok', 'guia.md': 'guia' });
+  const r = repo({ 'soma.js': '1', 'soma.test.js': 'ok', 'guia.md': 'guia', '.workflow-ia.json': '{"pastaDoProjeto":false}' });
   const f = (...a) => spawnSync('node', [S('scripts/ficha.mjs'), ...a], { cwd: r, encoding: 'utf8' });
   assert.equal(f('nova', 'caixa').status, 0); assert.equal(f('nova', 'caixa').status, 1); assert.equal(f('nova', '../x').status, 2);
   const arq = join(r, 'frentes/caixa.md');
@@ -156,8 +156,8 @@ test('verificação de rag: conta acerto, erro e página proibida', () => {
 test('o guia publica o peso medido e cada skill cabe em 80 linhas', () => {
   const pasta = fileURLToPath(new URL('../plugin/skills/', import.meta.url));
   const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
-  assert.equal(textos.length, 25);
-  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 7);
+  assert.equal(textos.length, 33);
+  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 10);
   textos.forEach((t) => assert.ok(t.split('\n').length <= 80));
   const fixo = Math.ceil(textos.map((t) => t.split('---')[1]).join('').length / 4);
   const media = Math.round(textos.join('').length / 4 / textos.length);
