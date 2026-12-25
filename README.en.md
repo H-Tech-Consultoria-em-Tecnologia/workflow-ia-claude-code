@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code/releases/latest"><img src="https://img.shields.io/github/v/release/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
-  <a href="https://github.com/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code/stargazers"><img src="https://img.shields.io/github/stars/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code" alt="Stars"></a>
+  <a href="https://github.com/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code"><img src="https://img.shields.io/github/stars/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code" alt="Stars"></a>
 </p>
 
 <p align="center"><a href="README.md">Português</a> · <b>English</b></p>
