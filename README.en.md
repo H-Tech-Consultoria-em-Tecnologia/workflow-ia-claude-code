@@ -39,6 +39,7 @@ You need Claude Code, git and Node 22 or newer.
 | Tests are green but protect nothing | The flow breaks the code on purpose to see if the tests notice |
 | The author approves the change | An agent that never saw the conversation reviews it |
 | The same decision comes back every week | The AI reads the company brain before proposing |
+| The repository fills up with AI specs | Specs, proofs and memory live in a folder next to it. Your code repository stays clean |
 
 In a [2026 study](https://arxiv.org/abs/2611.25760) of 435 coding-agent reports, 37% had at least one false or unsupported claim.
 
@@ -47,12 +48,19 @@ In a [2026 study](https://arxiv.org/abs/2611.25760) of 435 coding-agent reports,
 | Command | What it does |
 |---|---|
 | `/workflow-ia:fazer` | Drives a request until someone is using it |
+| `/workflow-ia:fundacao` | Starts a project with layers, data ownership, a tutorial and, if you want, a tested Rust skeleton |
+| `/workflow-ia:statusline` | Shows context, cache hit rate, limits and unsigned work |
+| `/workflow-ia:avaliar` | Builds and reads AI evals from real failures |
 | `/workflow-ia:cerebro` | Builds the company brain in Obsidian |
 | `/workflow-ia:conhecer` | Learns your project and proposes skills for it |
 | `/workflow-ia:raio-x` | Checks the repository, offline |
 | `/workflow-ia:pesquisar` | Picks a technical base, with sources and an expiry date |
 | `/workflow-ia:professor` | Makes a text true and clear |
 | `/workflow-ia:auditar` | Shows what was done and who decided |
+
+The other 23 skills load when the work calls for them: code, architecture, Rust, tests, UX, git, security, data governance, infrastructure, prompt caching, living docs and more.
+
+![Status line with context, cache and usage limits](imagens/statusline.png)
 
 ## Limits
 
@@ -62,4 +70,16 @@ The guards read the text of a command. They reduce mistakes and do not isolate y
 
 Clone it and run `node --test testes/*.test.mjs`. Read [CONTRIBUTING.md](CONTRIBUTING.md) and report security issues through [SECURITY.md](SECURITY.md). You may use, change and redistribute it at work; only the H.Tech name stays with us.
 
-Made by [H.Tech](https://www.htech.technology/en?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme-en), a Brazilian consultancy. Copyright 2026 H.Tech, [Apache 2.0](LICENSE).
+## Who made it
+
+<img src="imagens/vinicius.png" alt="Vinicius Alves Graciano" width="150" align="left">
+
+**Vinicius Alves Graciano**, founder of [H.Tech](https://www.htech.technology/en?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme-en), a Brazilian consultancy, and acting CTO.
+
+16 years in technology, more than 75 projects delivered and 15 teams led. Author of [Tech Maturity](https://www.amazon.com/dp/B0HRTJ8B16).
+
+[Site](https://www.htech.technology/en/vinicius) · [LinkedIn](https://www.linkedin.com/in/viniciusalvesgraciano) · [Instagram](https://www.instagram.com/viniciusalvesgraciano/) · [YouTube](https://www.youtube.com/@h.techconsulting)
+
+<br clear="left">
+
+Copyright 2026 H.Tech, [Apache 2.0](LICENSE).

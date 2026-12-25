@@ -11,7 +11,7 @@
   <a href="https://github.com/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code"><img src="https://img.shields.io/github/stars/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code" alt="Estrelas"></a>
 </p>
 
-<p align="center"><b>Português</b> · <a href="README.en.md">English</a></p>
+<p align="center"><b>Português</b> · <a href="README.en.md">English</a> · Criado por <a href="#quem-criou">Vinicius Alves Graciano</a></p>
 
 # Workflow IA para Claude Code
 
@@ -42,6 +42,9 @@ Precisa do Claude Code, do git e do Node 22 ou mais novo. Quer só olhar? `/work
 | O teste fica verde e não protege nada | O fluxo estraga o código de propósito e vê se o teste percebe |
 | Quem escreveu também aprova | Um agente que não viu a conversa revisa |
 | A mesma decisão volta toda semana | A IA consulta o cérebro antes de propor |
+| A documentação envelhece calada | A página avisa quando o código que ela explica mudou |
+| O repositório vira depósito de spec da IA | A spec mora na pasta do projeto, e o código fica só com o produto |
+| O projeto nasce sem dono nem camada | Ele nasce com fronteira testada, dados com dono e tutorial |
 
 Num [estudo de 2026](https://arxiv.org/abs/2611.25760) com 435 relatos de agentes de código, 37% tinham ao menos uma afirmação falsa ou sem prova.
 
@@ -56,19 +59,50 @@ flowchart LR
 
 O caminho encolhe quando o risco é pequeno. Trocar um texto não pede o cuidado de mexer em pagamento.
 
-## Comandos
+## O que vem dentro
 
-| Comando | Para quê |
+| Você quer | Digite |
 |---|---|
-| `/workflow-ia:fazer` | Conduzir um pedido até a pessoa usar |
-| `/workflow-ia:cerebro` | Montar o cérebro da organização no Obsidian |
-| `/workflow-ia:conhecer` | Entender o projeto e criar skills para ele |
-| `/workflow-ia:raio-x` | Ver como está o repositório |
-| `/workflow-ia:pesquisar` | Escolher base técnica com fonte e validade |
-| `/workflow-ia:professor` | Deixar um texto verdadeiro e claro |
-| `/workflow-ia:auditar` | Ver o que foi feito e quem decidiu |
+| Conduzir um pedido até a pessoa usar | `/workflow-ia:fazer` |
+| Começar um projeto com base sólida | `/workflow-ia:fundacao` |
+| Ver contexto, cache e limite na tela | `/workflow-ia:statusline` |
+| Saber se a IA melhorou ou piorou | `/workflow-ia:avaliar` |
+| Montar o cérebro da organização | `/workflow-ia:cerebro` |
+| Criar skills para o seu projeto | `/workflow-ia:conhecer` |
+| Ver como está o repositório | `/workflow-ia:raio-x` |
+| Escolher base técnica com fonte | `/workflow-ia:pesquisar` |
+| Tirar a cara de IA de um texto | `/workflow-ia:professor` |
+| Ver o que foi feito e quem decidiu | `/workflow-ia:auditar` |
 
-As outras 18 skills entram sozinhas: segurança, arquitetura, testes, UX, infraestrutura, observabilidade, RAG e mais.
+As outras 23 skills entram sozinhas, quando o trabalho pede:
+
+- **Construir:** código, arquitetura, Rust, testes, UX e git.
+- **Proteger:** segurança, governança de dados, infraestrutura e observabilidade.
+- **Gastar menos:** cache, contexto e tokens.
+- **Não esquecer:** documentação viva, memória e RAG.
+
+### Veja antes de estourar
+
+![Linha de status com contexto, cache, limite de cinco horas e da semana](imagens/statusline.png)
+
+Contexto, taxa de cache, limite e trabalho sem aceite, com dados inventados na imagem. Não usa a rede nem mostra a sua conta.
+
+### Resposta sem prosa de IA
+
+Escolha o estilo **Claro** em `/config`, na opção de estilo de saída. A resposta passa a vir com o resultado primeiro, a prova junto e sem elogio, enfeite ou resumo repetido.
+
+### Repositório limpo
+
+Spec, prova, decisão e memória ficam numa pasta ao lado, criada sozinha. No seu repositório, `git status` não mostra nada disso.
+
+```text
+loja/            o código, só com o produto
+loja-projeto/    frentes, decisoes e memoria, em repositório privado se você quiser
+```
+
+### Projeto novo sem entulho
+
+`/workflow-ia:fundacao` cria regras curtas para a IA, arquitetura, dados com dono, tutorial e documentação que se refaz. Com Rust, vem um esqueleto que compila, com teste que impede o domínio de depender do banco.
 
 ## O cérebro da sua organização
 
@@ -81,29 +115,19 @@ Decisões, conhecimento com dono e validade, e o que espera resposta. São arqui
 - **Regras suas:** o arquivo `.workflow-ia.json` barra, libera ou pergunta, por comando ou por arquivo. [Exemplo pronto](docs/guia.md#as-guardas).
 - **Skills suas:** `/workflow-ia:conhecer` lê o histórico e propõe só o que o seu projeto repete.
 - **Um fork seu:** a licença permite usar na empresa, mudar e redistribuir. Só o nome H.Tech fica de fora; veja [MARCA.md](MARCA.md).
-- **De volta para cá:** conte onde atrapalhou numa [issue](https://github.com/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code/issues/new/choose) ou leia [como contribuir](CONTRIBUTING.md).
+- **De volta para cá:** conte onde atrapalhou numa [issue](https://github.com/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code/issues/new/choose) ou leia [como contribuir](CONTRIBUTING.md) e [como o plugin é feito](docs/arquitetura.md).
 
 Para mexer no código: `git clone`, depois `node --test testes/*.test.mjs`. Não há dependência para instalar.
 
 ## O que ele não faz
 
-- **As guardas reduzem erro; não são garantia.** Elas leem o texto do comando. Um programa com nome inocente, que publica por dentro, passa. A proteção de verdade é a IA não ter a chave de produção: separe a chave, o ambiente e a cópia do banco.
-- Elas valem para o que a IA pede ao Claude Code, com o plugin ligado. Não cobrem o seu terminal.
-- A guarda de teste olha as ferramentas de edição. Teste mudado por comando de shell não passa por ela.
-- A frase registra o nome que foi digitado. Ela não prova quem estava no teclado.
-- A trilha acusa mudança no meio. Quem tem acesso à máquina pode refazer o arquivo inteiro; o aceite no commit ajuda a perceber.
-- O placar dos casos de uma skill é contado pela IA. Leia os casos antes de aprovar.
-- A trilha é sugerida por palavras e caminhos. Risco escrito de outro jeito pode escapar; por isso a pessoa confirma.
-- A quebra de propósito testa até seis linhas de um arquivo. Ela mostra teste fraco, mas não prova que o teste é completo.
-- O revisor também é uma IA. Ele erra e deixa passar.
-- A conferência da resposta pega poucos tipos de afirmação. Causa, número, link e explicação errados passam por ela. Se a IA trabalhou em outra pasta, arquivo e commit não são conferidos. Teste rodado por um comando com outro nome pode gerar aviso à toa.
-- O script de texto procura vícios conhecidos em português. Texto limpo pode ser falso, e ele não diz quem escreveu.
-- O histórico só ajuda se os commits dizem quando é conserto (`fix:`, `corrige`). Arquivo muito consertado pode ser só arquivo muito usado.
-- O cérebro não controla quem vê cada página: quem abre a pasta lê tudo. O que ele não reconhece como senha passa pela conferência.
-- As verificações acham sinais. Zero achado não prova que está bom.
-- Os testes automáticos rodam no Linux, no Windows e no Mac. O uso real, com o Claude Code aberto, só foi feito no Linux. Codex e Cursor não foram testados.
-- No PowerShell, a guarda conhece os comandos comuns. Chamada direta ao .NET e nome abreviado de outro jeito podem passar.
-- É uma versão nova. Os testes são automáticos e em sessões nossas; ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
+- **As guardas reduzem erro; não são garantia.** Elas leem o texto do comando. Um programa com nome inocente, que publica por dentro, passa. A proteção de verdade é a IA não ter a chave de produção.
+- **O revisor também é uma IA.** Ele erra e deixa passar.
+- **Verificação acha sinal.** Zero achado não prova que está bom.
+- **Uso real só no Linux.** Os testes automáticos rodam no Linux, no Windows e no Mac. Codex e Cursor não foram testados.
+- **É uma versão nova.** Ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
+
+[Todos os limites, um por um](docs/guia.md#o-que-ele-não-faz).
 
 ## Perguntas comuns
 
@@ -117,14 +141,27 @@ Para mexer no código: `git clone`, depois `node --test testes/*.test.mjs`. Não
 
 **Posso usar na empresa e mudar?** Sim, pela licença Apache 2.0. O nome H.Tech não vai junto; veja [MARCA.md](MARCA.md).
 
-## Quem faz
+## Quem criou
 
-A [H.Tech](https://www.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia) usa este método nos próprios projetos. O plugin é gratuito; o nosso trabalho é aplicar.
+<img src="imagens/vinicius.png" alt="Vinicius Alves Graciano" width="170" align="left">
 
-- **Ler:** os [livros da H.Tech](https://www.htech.technology/livros?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia) contam o porquê do método.
-- **Saber como está o seu sistema:** no [Diagnóstico gratuito](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme), você responde 12 perguntas em uns 3 minutos. O resultado sai na hora, depois que você deixa seus dados.
-- **Levar isto à empresa inteira:** a [consultoria de IA da H.Tech](https://www.htech.technology/consultoria-de-ia?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme) implanta com o seu time, um processo de cada vez.
-- **Acompanhar:** [@h.techconsultoria](https://www.instagram.com/h.techconsultoria/) no Instagram.
+**Vinicius Alves Graciano**, fundador da [H.Tech](https://www.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia) e CTO em exercício.
+
+16 anos em tecnologia, mais de 75 projetos entregues e 15 times liderados.<br>
+Autor de três livros, e escreve código todo dia.<br>
+Criou este método nos projetos da H.Tech e abriu para quem quiser usar.
+
+[Site](https://www.htech.technology/vinicius?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia) · [LinkedIn](https://www.linkedin.com/in/viniciusalvesgraciano) · [Instagram](https://www.instagram.com/viniciusalvesgraciano/) · [YouTube](https://www.youtube.com/@h.techconsulting) · [Amazon](https://www.amazon.com.br/stores/author/B0HJL84FRS)
+
+<br clear="left">
+
+| Livro | Para quem |
+|---|---|
+| [Maturidade em TI](https://www.amazon.com.br/dp/B0HRT3FLTJ) | Trabalha com tecnologia e quer chegar à liderança |
+| [IA Aplicada ao Seu Trabalho](https://www.amazon.com.br/dp/B0HRHWZ9CJ) | Não programa e quer usar IA com resultado que dá para conferir |
+| [IA Aplicada à Sua Empresa](https://www.amazon.com.br/dp/B0HRJ1KW54) | É dono ou gestor de pequena e média empresa |
+
+**Precisa de ajuda para aplicar?** No [Diagnóstico gratuito](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme), você responde 12 perguntas em uns 3 minutos. O resultado sai na hora, depois que você deixa seus dados. A [consultoria de IA](https://www.htech.technology/consultoria-de-ia?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme) implanta com o seu time, um processo de cada vez.
 
 A **H.Tech Evolve** vai ler o repositório e explicar a situação a quem conduz a operação de tecnologia, de graça. Em breve.
 
