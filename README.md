@@ -14,19 +14,24 @@
 
 # Workflow IA para Claude Code
 
-**Plugin gratuito, em português, que leva a IA do problema real à prova de que funcionou. E monta um cérebro para a sua organização não esquecer o que decidiu.**
+**Plugin gratuito, em português, que confere o que a IA diz que fez e espera o seu ok antes de publicar. Se você quiser, ele também guarda numa pasta do Obsidian o que a sua empresa já decidiu.**
+
+Dentro do Claude Code, cole:
 
 ```text
 /plugin install workflow-ia --marketplace H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code
 ```
 
-Depois, abra um projeto e escreva o que você quer:
+Depois, abra um projeto no Claude Code e escreva o que você quer:
 
 ```text
 /workflow-ia:fazer quero que o cliente remarque o horário pelo celular
 ```
 
-Precisa do Claude Code, do git e do Node 22 ou mais novo. Quer só olhar? `/workflow-ia:raio-x` examina o seu projeto sem usar a rede.
+Precisa do [Claude Code](https://code.claude.com/docs/pt/quickstart), do [git](https://git-scm.com/downloads) e do [Node 22](https://nodejs.org/pt/download) ou mais novo.
+
+- **O que ele grava:** a spec e a prova, numa pasta ao lado do projeto. Nada disso aparece no seu `git status`.
+- **Quer só olhar?** `/workflow-ia:raio-x` mostra como está o seu projeto.
 
 ![Demonstração: a IA consulta o cérebro e avisa que o pedido contraria uma decisão antiga](imagens/demo.gif)
 

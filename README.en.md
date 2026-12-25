@@ -14,16 +14,18 @@
 
 # Workflow IA for Claude Code
 
-**A free Claude Code plugin that takes AI-assisted work from a real problem to proof that it works, and builds a company brain in Obsidian so decisions are not forgotten.**
+**A free Claude Code plugin that checks what the AI says it did and waits for your OK before deploying. If you want, it also keeps your company's decisions in an Obsidian folder.**
 
 > The plugin talks in Brazilian Portuguese. The code is small, has no dependencies and is Apache 2.0, so a translation is welcome.
+
+Inside Claude Code, paste:
 
 ```text
 /plugin install workflow-ia --marketplace H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code
 /workflow-ia:fazer let customers reschedule from their phone
 ```
 
-You need Claude Code, git and Node 22 or newer.
+You need [Claude Code](https://code.claude.com/docs/en/quickstart), [git](https://git-scm.com/downloads) and [Node 22](https://nodejs.org/en/download) or newer. Specs and proof go to a folder next to your project, and none of it shows up in `git status`.
 
 ![Demo: the AI checks the company brain and warns that the request goes against an earlier decision](imagens/demo.gif)
 
