@@ -7,10 +7,11 @@ user-invocable: false
 # Lembrar: procurar antes de criar
 
 1. Procure, nesta ordem: `memoria/`, `decisoes/`, `frentes/`, o código e o histórico do git.
-2. Use as palavras da pessoa e também as do código. A mesma coisa costuma ter dois nomes.
-3. Abra o que achou. Título parecido não prova que serve.
-4. Em Lembrar, escreva o caminho do que se reaproveita e o que muda. Se não achou nada, escreva "nada encontrado" e onde procurou.
-5. Decisão antiga que contraria o pedido vai para a pessoa resolver, com o caminho do arquivo.
+2. Se o `.workflow-ia.json` tem `cerebro`, abra o `INDICE.md` daquela pasta e leia só as páginas do assunto. Página vencida serve de pista, e não de regra. Se a pasta não abre, diga isso na ficha.
+3. Use as palavras da pessoa e também as do código. A mesma coisa costuma ter dois nomes.
+4. Abra o que achou. Título parecido não prova que serve.
+5. Em Lembrar, escreva o caminho do que se reaproveita e o que muda. Se não achou nada, escreva "nada encontrado" e onde procurou.
+6. Decisão antiga que contraria o pedido vai para a pessoa resolver, com o caminho do arquivo.
 
 ## Só avance com
 

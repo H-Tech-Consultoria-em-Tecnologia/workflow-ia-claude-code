@@ -1,0 +1,11 @@
+name: Atrapalhou ou faltou
+description: O fluxo pesou, confundiu ou não cobriu o seu caso.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: caso
+    attributes: { label: O que você estava fazendo e onde o fluxo atrapalhou }
+    validations: { required: true }
+  - type: textarea
+    id: hoje
+    attributes: { label: Como você resolve isso hoje }

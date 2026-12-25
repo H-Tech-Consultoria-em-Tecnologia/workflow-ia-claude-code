@@ -41,3 +41,8 @@ test('cérebro: o comando devolve erro claro e nunca um rastro de pilha', () => 
   for (const a of [[], ['criar', d], ['criar', d, ' '], ['conferir', '/nao/existe'], ['voar', d, 'x']]) { const x = r(...a); assert.equal(x.status, 2); assert.match(x.stderr, /^Parei: /); }
   assert.equal(r('criar', d, 'Café & Cia').status, 0); assert.equal(r('conferir', d).status, 1); assert.equal(r('indice', d).status, 0);
 });
+test('cérebro: o caminho na configuração do projeto não desliga as regras da guarda', () => {
+  const d = vazia(), pede = (command) => spawnSync('node', [new URL('../plugin/hooks/guarda.mjs', import.meta.url).pathname], { input: JSON.stringify({ cwd: d, session_id: 's', tool_name: 'Bash', tool_input: { command } }), encoding: 'utf8' });
+  writeFileSync(join(d, '.workflow-ia.json'), JSON.stringify({ cerebro: '../base', regras: [{ comando: 'prisma db push', acao: 'barrar', motivo: 'Só por migração.' }] }));
+  assert.match(pede('npx prisma db push').stdout + pede('npx prisma db push').stderr, /Só por migração/); assert.doesNotMatch(pede('ls').stdout, /deny|ask/);
+});

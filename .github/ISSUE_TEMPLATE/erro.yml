@@ -1,0 +1,21 @@
+name: Algo deu errado
+description: O fluxo travou, barrou o que não devia ou deixou passar.
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "Tire senha, nome de cliente e código fechado antes de colar. Falha de segurança vai pela aba Security." }
+  - type: textarea
+    id: pedido
+    attributes: { label: O que você pediu e o que apareceu, placeholder: "Pedi /workflow-ia:fazer ... e apareceu ..." }
+    validations: { required: true }
+  - type: textarea
+    id: esperado
+    attributes: { label: O que você esperava }
+    validations: { required: true }
+  - type: dropdown
+    id: sistema
+    attributes: { label: Sistema, options: [Windows, Mac, Linux, Windows com WSL] }
+    validations: { required: true }
+  - type: input
+    id: versoes
+    attributes: { label: Versões, placeholder: "plugin 2.4.0, Node 22, Claude Code ..." }

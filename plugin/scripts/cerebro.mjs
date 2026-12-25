@@ -97,6 +97,7 @@ Uma linha por decisão, com data e com quem decide. Decidiu, marque e escreva a 
 `,
   '.obsidian/daily-notes.json': `${JSON.stringify({ folder: '10 Dias', format: 'YYYY-MM-DD', template: '90 Modelos/Dia' }, null, 2)}\n`,
   '.obsidian/templates.json': `${JSON.stringify({ folder: '90 Modelos' }, null, 2)}\n`,
+  '.obsidian/appearance.json': `${JSON.stringify({ showInlineTitle: false }, null, 2)}\n`, // a página já tem título
   '.gitignore': '.obsidian/workspace*.json\n.trash/\n',
 });
 const PASTAS = ['10 Dias', '20 Ideias', '30 Decisoes'];

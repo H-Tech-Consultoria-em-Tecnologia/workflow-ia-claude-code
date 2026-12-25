@@ -1,6 +1,6 @@
 # Workflow IA by H.Tech
 
-**Método em português para programar com Claude Code: do problema real à prova de que funcionou.**
+**Método em português para programar com Claude Code, do problema real à prova de que funcionou. E um cérebro para a sua organização não esquecer o que decidiu.**
 
 A IA escreve código rápido. O difícil é saber se era o código certo, se ele aguenta o uso e quem responde por ele. Aqui você diz o que quer, e o fluxo conduz: uma pergunta por vez, do problema até a pessoa usar.
 
@@ -10,7 +10,7 @@ A IA escreve código rápido. O difícil é saber se era o código certo, se ele
 
 ![A guarda barra a IA que tenta juntar a própria PR](imagens/guarda.svg)
 
-> **In English:** a Claude Code workflow in Brazilian Portuguese. One command guides AI-assisted development from a real person's task to proof of use: risk-based tracks, tests that must catch deliberate breakage, an independent reviewer and a human sign-off.
+> **In English:** a Claude Code workflow in Brazilian Portuguese. One command guides AI-assisted development from a real person's task to proof of use: risk-based tracks, tests that must catch deliberate breakage, an independent reviewer and a human sign-off. It also sets up a company knowledge base in Obsidian that both people and Claude can read.
 
 ## Comece em dois minutos
 
@@ -188,10 +188,17 @@ A mesma pergunta volta toda semana, e só uma pessoa sabe responder. Rode `/work
 | `40 Conhecimento` | Como se faz, com dono, origem e validade |
 | `90 Modelos` | O formato das páginas novas |
 
+![Cérebro de uma padaria inventada, aberto no Obsidian](imagens/cerebro-obsidian.png)
+
 1. Ele pergunta o que as pessoas mais repetem e quem responde hoje.
 2. Escreve com você as três primeiras páginas, sem importar tudo.
 3. Confere se uma IA que não viu a conversa acha a resposta e diz de que página tirou.
 4. Toda semana, um comando aponta página vencida ou sem dono, link quebrado, decisão parada, senha conhecida e cópia de conflito.
+
+**Ele trabalha junto com os projetos.** Ponha o caminho no `.workflow-ia.json`, como `"cerebro": "../cerebro-da-empresa"`:
+
+- No passo Lembrar, a IA consulta o que já foi decidido antes de propor.
+- No passo Ensinar, a lição que serve a outros projetos volta para lá, depois do seu sim.
 
 São arquivos de texto na sua pasta. Se você deixar de usar o plugin ou o Obsidian, eles continuam abrindo. A página de entrada traz uma linha de crédito com link para a H.Tech, que você pode apagar.
 
@@ -227,7 +234,7 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 
 ## Quanto pesa
 
-As descrições que entram em toda conversa somam cerca de 1525 tokens. Uma skill inteira tem, em média, 439 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
+As descrições que entram em toda conversa somam cerca de 1525 tokens. Uma skill inteira tem, em média, 446 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
 
 ## Perguntas comuns
 
@@ -246,7 +253,9 @@ Este fluxo serve a quem desenvolve e roda na sua máquina. A **H.Tech Evolve** s
 ## Para ir além
 
 - **Ler:** os [livros da H.Tech](https://www.htech.technology/livros?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia) contam o porquê do método.
-- **Montar o cérebro da empresa inteira, ou aplicar no seu projeto:** no [Diagnóstico](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme), a H.Tech lê a situação com você. Você sai sabendo o que resolver primeiro.
+- **Saber como está o seu sistema:** no [Diagnóstico gratuito](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme), você responde 12 perguntas em uns 3 minutos. O resultado sai na hora, depois que você deixa seus dados.
+- **Levar isto à empresa inteira:** a [consultoria de IA da H.Tech](https://www.htech.technology/consultoria-de-ia?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme) implanta com o seu time, um processo de cada vez.
+- **Contribuir ou relatar falha:** veja [CONTRIBUTING.md](CONTRIBUTING.md) e [SECURITY.md](SECURITY.md).
 - **Acompanhar:** [@h.techconsultoria](https://www.instagram.com/h.techconsultoria/) no Instagram.
 
 ## Licença e origem
