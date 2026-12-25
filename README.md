@@ -238,6 +238,8 @@ As descrições que entram em toda conversa somam cerca de 1525 tokens. Uma skil
 
 ## Perguntas comuns
 
+**Como atualizo ou removo?** No terminal, `claude plugin marketplace update htech` e depois `claude plugin update workflow-ia@htech`. Para remover, `claude plugin uninstall workflow-ia@htech`. As fichas, a trilha e o cérebro ficam nas suas pastas.
+
 **Preciso saber programar?** Não para conduzir. O fluxo pergunta isso no começo e muda o jeito de falar. Para publicar um sistema com dinheiro ou dado pessoal, tenha alguém técnico por perto.
 
 **Funciona com projeto que já existe?** Sim. Use só no próximo trabalho; não precisa documentar o que já existe.
