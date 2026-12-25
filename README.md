@@ -229,7 +229,8 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 - O histórico só ajuda se os commits dizem quando é conserto (`fix:`, `corrige`). Arquivo muito consertado pode ser só arquivo muito usado.
 - O cérebro não controla quem vê cada página: quem abre a pasta lê tudo. O que ele não reconhece como senha passa pela conferência.
 - As verificações acham sinais. Zero achado não prova que está bom.
-- Foi testado só no Linux, com Node 22 e 26. Não foi testado no Mac, no Windows, no Codex nem no Cursor.
+- Os testes automáticos rodam no Linux, no Windows e no Mac. O uso real, com o Claude Code aberto, só foi feito no Linux. Codex e Cursor não foram testados.
+- No PowerShell, a guarda conhece os comandos comuns. Chamada direta ao .NET e nome abreviado de outro jeito podem passar.
 - É uma versão nova. Os testes são automáticos e em sessões nossas; ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
 
 ## Quanto pesa

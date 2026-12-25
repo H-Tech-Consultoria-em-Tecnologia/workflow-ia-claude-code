@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { acharSegredos } from './segredos.mjs';
+import { acharSegredos, semFimDeLinha } from './segredos.mjs';
 import { acharRaiz, comTrava, pastaDeEstado } from './trilha.mjs';
 
 const INSTRUCOES = ['CLAUDE.md', 'AGENTS.md', '.mcp.json', '.claude/settings.json', '.claude/CLAUDE.md'];
@@ -20,7 +20,7 @@ function arquivos(p) {
 }
 export function impressaoDe(raiz, caminhos) {
   const h = createHash('sha256');
-  for (const a of caminhos.flatMap((c) => arquivos(join(raiz, c)))) h.update(a.slice(raiz.length)).update('\0').update(lstatSync(a).isSymbolicLink() ? 'atalho' : readFileSync(a)).update('\0');
+  for (const a of caminhos.flatMap((c) => arquivos(join(raiz, c)))) h.update(a.slice(raiz.length).split('\\').join('/')).update('\0').update(lstatSync(a).isSymbolicLink() ? 'atalho' : semFimDeLinha(readFileSync(a))).update('\0');
   return h.digest('hex').slice(0, 12);
 }
 export function listar(raiz) {

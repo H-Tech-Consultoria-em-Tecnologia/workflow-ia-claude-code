@@ -8,6 +8,7 @@ import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { marca, pareceFrase, passar } from '../scripts/portao.mjs';
 import { conectorSensivel, tocaProducao } from '../scripts/producao.mjs';
+import { dePowerShell, palavras } from '../scripts/powershell.mjs';
 import { acharSegredos, arquivoDeSegredo } from '../scripts/segredos.mjs';
 import { drift } from '../scripts/skills.mjs';
 import { acharRaiz, participa, registrar } from '../scripts/trilha.mjs';
@@ -156,6 +157,10 @@ export function julgarComando(inteira, { git = () => '', lerNovo = () => '', mer
     const r = julgarComando(texto, { git, lerNovo, merge, regras, conhecidos, hostsDeTeste, seguros, fundo: fundo + 1 });
     if (r) achados.push({ ...r, motivo: `${r.motivo} (dentro de "${p.slice(0, 3).join(' ')}")` });
   }
+  for (const p of cmds) if (fundo < 4 && /^(pwsh|powershell)(\.exe)?$/i.test(p[0])) {
+    const i = p.findIndex((x) => /^-c(ommand)?$/i.test(x)), r = julgarPowerShell(i > 0 ? p.slice(i + 1).join(' ') : p.join(' '), { git, lerNovo, merge, regras, conhecidos, hostsDeTeste, seguros, fundo: fundo + 1 });
+    if (r) achados.push(r);
+  }
   for (const p of cmds) {
     const prod = tocaProducao(p, { hostsDeTeste, seguros });
     if (prod) achados.push(prod.nivel === 'portao' ? portao(`Isto ${prod.motivo}.`) : perguntar(prod.motivo));
@@ -204,6 +209,20 @@ export function julgarComando(inteira, { git = () => '', lerNovo = () => '', mer
   return achados.find((x) => x.decisao === 'deny') || achados.find((x) => x.decisao === 'portao') || achados[0] || null;
 }
 
+/** O mesmo julgamento para a ferramenta PowerShell, mais o que só existe nela. */
+export function julgarPowerShell(comando, opcoes = {}) {
+  const c = comando || '', achados = [julgarComando(dePowerShell(c), opcoes)];
+  if (/\[(system\.)?io\.|streamreader|get-item|readall|readlines/i.test(c) && palavras(c).some(arquivoDeSegredo)) achados.push(barrar('Este comando mostra segredo à IA, e o que ela lê sai desta máquina. Peça à pessoa só o nome da variável.'));
+  if (/::(write|append|delete|move|copy|create)/i.test(c) && /\.workflow-ia|frentes[\\/]/.test(c)) achados.push(barrar('A ficha e a trilha não mudam por comando de shell. Use a edição normal na ficha; carimbo, só pelos scripts do fluxo.'));
+  if (/::(write|append|delete|move|copy|create)/i.test(c) && /\.claude[\\/]settings/.test(c)) achados.push(portao('Este comando mexe na configuração que liga as guardas.'));
+  if (/\b(iex|invoke-expression)\b/i.test(c) && /\b(iwr|irm|invoke-webrequest|invoke-restmethod|curl|wget)\b|download(string|file)/i.test(c)) achados.push(portao('Este comando baixa código da internet e roda sem ninguém ler.'));
+  if (/\s-e(nc|ncodedcommand|c)?\s+[A-Za-z0-9+/=]{16,}/i.test(c)) achados.push(portao('Este comando está codificado, e ninguém consegue ler o que ele faz.'));
+  if (/\b(get-childitem|gci|dir|ls|get-item)\s+(-path\s+)?env:/i.test(c)) achados.push(perguntar('Este comando mostra todas as variáveis, inclusive senhas.'));
+  const { fundo = 0, lerNovo = () => '' } = opcoes, roteiro = fundo < 4 && lerNovo(palavras(c).find((x) => /\.ps1$/i.test(x)) || '');
+  if (roteiro) achados.push(julgarPowerShell(roteiro.replace(/^\s*#.*$/gm, ''), { ...opcoes, fundo: fundo + 1 }));
+  return achados.find((x) => x?.decisao === 'deny') || achados.find((x) => x?.decisao === 'portao') || achados.find(Boolean) || null;
+}
+
 const contar = (t, re) => (t.match(re) || []).length;
 const SO_PESSOA = ['Aceito por', 'Data', 'Trilha menor aceita por', 'Revisão decidida por'];
 const SO_SCRIPT = ['Testes', 'Quebra', 'Revisão'];
@@ -233,11 +252,11 @@ export function julgarPedido(e, raiz) {
   let config = {};
   const pc = join(raiz, '.workflow-ia.json');
   if (existsSync(pc)) config = JSON.parse(readFileSync(pc, 'utf8')) || {};
-  if (nome === 'Bash') {
+  if (['Bash', 'PowerShell', 'Monitor'].includes(nome) && typeof t.command === 'string') {
     const git = (...a) => { try { return execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
     const lerNovo = (n) => { try { const p = resolve(cwd, n); return statSync(p).size < 1 << 20 ? readFileSync(p, 'utf8') : ''; } catch { return ''; } };
     const conhecidos = ['package.json', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'go.mod', 'Gemfile', 'composer.json'].map(lerNovo).join('\n');
-    return julgarComando(t.command || '', { git, lerNovo, conhecidos, merge: config.merge, regras: config.regras, hostsDeTeste: config.hostsDeTeste, seguros: config.seguros });
+    return (nome === 'PowerShell' ? julgarPowerShell : julgarComando)(t.command, { git, lerNovo, conhecidos, merge: config.merge, regras: config.regras, hostsDeTeste: config.hostsDeTeste, seguros: config.seguros });
   }
   if (nome === 'Read') return arquivoDeSegredo(t.file_path || '') ? barrar('Este arquivo guarda segredo, e o que a IA lê sai desta máquina. Peça à pessoa só o nome da variável.') : null;
   if (nome === 'Skill') {
@@ -253,7 +272,7 @@ export function julgarPedido(e, raiz) {
   const antes = existsSync(caminho) ? readFileSync(caminho, 'utf8') : '';
   let depois = t.content ?? t.new_source ?? antes;
   for (const x of t.edits || (t.old_string !== undefined ? [t] : [])) depois = x.replace_all ? depois.split(x.old_string).join(x.new_string) : depois.replace(x.old_string, () => x.new_string);
-  return julgarEdicao(caminho, antes, depois) || regrasDoProjeto(config.regras, 'arquivo', relative(raiz, resolve(cwd, caminho)));
+  return julgarEdicao(caminho, antes, depois) || regrasDoProjeto(config.regras, 'arquivo', relative(raiz, resolve(cwd, caminho)).split('\\').join('/'));
 }
 
 function principal() {

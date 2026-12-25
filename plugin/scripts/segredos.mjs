@@ -11,8 +11,12 @@ const PADROES = [
   ['senha dentro de endereço de banco', /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s:/@]+:(?!\$|<|senha@|password@)[^\s@$<]{6,}@(?!localhost|127\.)/],
 ];
 export const acharSegredos = (texto) => PADROES.filter(([, re]) => re.test(texto)).map(([nome]) => nome);
-export const arquivoDeSegredo = (nome) =>
-  /(^|\/)\.env(\.[^/]+)?$/.test(nome) && !/\.(example|exemplo|sample|template)$/.test(nome) || /\.(pem|p12|pfx|key)$|(^|\/)id_(rsa|ed25519)$/.test(nome);
+export const arquivoDeSegredo = (caminho) => {
+  const nome = caminho.replace(/\\/g, '/').toLowerCase(); // no Windows a barra é outra, e .ENV é o mesmo arquivo
+  return /(^|\/)\.env(\.[^/]+)?$/.test(nome) && !/\.(example|exemplo|sample|template)$/.test(nome) || /\.(pem|p12|pfx|key)$|(^|\/)id_(rsa|ed25519)$/.test(nome);
+};
+/** O git do Windows troca o fim de linha. O código é o mesmo, então a impressão também precisa ser. */
+export const semFimDeLinha = (b) => (b.includes(0) ? b : Buffer.from(b.toString('latin1').replace(/\r\n/g, '\n'), 'latin1'));
 /** Troca o valor por um aviso, para o diário nunca guardar a chave. */
 export const esconderSegredos = (texto) => PADROES.reduce((t, [nome, re]) => t.replace(new RegExp(re.source, 'g'), `[${nome}]`), texto)
   .replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [escondido]')

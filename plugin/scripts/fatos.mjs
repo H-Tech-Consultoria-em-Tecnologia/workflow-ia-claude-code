@@ -20,7 +20,7 @@ export function conferirFatos(texto, raiz, { sessao } = {}) {
   const lista = (git('ls-files', '-co', '--exclude-standard').stdout || '').split('\n').filter(Boolean);
   const daqui = (x) => !sessao || x.sessao === sessao, { itens } = lerTrilha(raiz), meus = itens.filter(daqui);
   // Quem trabalhou em outra pasta pode citar arquivo e commit de lá.
-  const saiu = Boolean(sessao) && meus.some((x) => x.ferramenta === 'Bash' && /\bcd\s+["']?(?:\/|~|\$|\.\.)|\bgit\s+-C\b|--repo\b/.test(x.alvo || ''));
+  const saiu = Boolean(sessao) && meus.some((x) => /^(Bash|PowerShell)$/.test(x.ferramenta) && /\bcd\s+["']?(?:\/|~|\$|\.\.)|\bgit\s+-C\b|--repo\b/.test(x.alvo || ''));
   if (!saiu) for (const [, nome, linha] of limpo.matchAll(/`([\w@./()[\]-]*[\w)\]-]\.[A-Za-z]\w{0,5}):(\d+)(?:-\d+)?`/g)) {
     if (/^[^/]+\.(com|br|org|net|io|dev|app|local|tech|technology)$/i.test(nome)) continue; // endereço com porta
     const alvos = existsSync(resolve(raiz, nome)) ? [nome] : lista.filter((n) => n === nome || n.endsWith(`/${nome}`));
@@ -31,7 +31,7 @@ export function conferirFatos(texto, raiz, { sessao } = {}) {
   if (lista.length && !saiu) for (const [, h] of limpo.matchAll(/\bcommit\s+`?([0-9a-f]{7,40})`?/gi)) if (/\d/.test(h) && git('cat-file', '-e', `${h}^{commit}`).status !== 0) errados.push(`o commit ${h} não existe aqui`);
   const frase = limpo.split(/(?<=[.!?])\s+|\n/).find((f) => DIZ_QUE_PASSOU.test(f) && !NEGA.test(f) && !/\b(CI|GitHub|Actions|pipeline)\b/i.test(f));
   if (frase) {
-    const testes = meus.filter((x) => ['acao', 'falha'].includes(x.tipo) && x.ferramenta === 'Bash' && TESTE.test(x.alvo || '')), ultimo = testes.at(-1);
+    const testes = meus.filter((x) => ['acao', 'falha'].includes(x.tipo) && /^(Bash|PowerShell)$/.test(x.ferramenta) && TESTE.test(x.alvo || '')), ultimo = testes.at(-1);
     const mexeu = ultimo && meus.find((x) => x.n > ultimo.n && x.tipo === 'acao' && /^(Edit|Write|MultiEdit)$/.test(x.ferramenta) && CODIGO.test(x.alvo || ''));
     if (!ultimo) errados.push('diz que os testes passaram, e a trilha não tem comando de teste nesta conversa; se rodou por outro nome, diga qual');
     else if (ultimo.tipo === 'falha') errados.push('diz que os testes passaram, e o último teste terminou com erro');

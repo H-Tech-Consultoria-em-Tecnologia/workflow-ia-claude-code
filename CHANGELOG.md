@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.4.1
+
+- **Segurança, no Windows:** a guarda agora vigia a ferramenta PowerShell e reconhece arquivo de segredo em caminho com barra invertida. Nas versões 2.3.0 e 2.4.0, os dois passavam sem conferência. Atualize.
+- O aceite e o lacre das skills não vencem mais quando o git do Windows troca o fim de linha.
+
 ## 2.4.0
 
 - Novo comando `/workflow-ia:cerebro`: monta e confere a base de conhecimento da organização, em pastas que o Obsidian abre.

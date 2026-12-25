@@ -14,6 +14,7 @@ import { quebrar } from './quebrar.mjs';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { semFimDeLinha } from './segredos.mjs';
 import { acharRaiz, pastaDeEstado, registrar } from './trilha.mjs';
 
 export const PASSOS = ['trilha', 'campo', 'lembrar', 'especificar', 'delegar', 'seguranca', 'provar', 'assinar', 'ensinar'];
@@ -109,7 +110,7 @@ export function impressao(raiz) {
   for (const nome of [...new Set(lista.split('\0'))].filter((n) => n && !/^(frentes|\.workflow-ia)\//.test(n)).sort()) {
     const p = join(raiz, nome);
     if (!existsSync(p) || !lstatSync(p).isFile()) continue;
-    h.update(nome).update('\0').update(readFileSync(p)).update('\0');
+    h.update(nome).update('\0').update(semFimDeLinha(readFileSync(p))).update('\0');
   }
   return h.digest('hex').slice(0, 12);
 }

@@ -2,19 +2,19 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Skill|Agent|Task|SendMessage|CronCreate|ScheduleWakeup|RemoteTrigger|mcp__.*",
+        "matcher": "Bash|PowerShell|Monitor|Read|Edit|Write|MultiEdit|NotebookEdit|Skill|Agent|Task|SendMessage|CronCreate|ScheduleWakeup|RemoteTrigger|mcp__.*",
         "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guarda.mjs\"", "timeout": 10, "onFailure": "block" }]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Skill|Agent|Task|mcp__.*",
+        "matcher": "Bash|PowerShell|Monitor|Edit|Write|MultiEdit|NotebookEdit|Skill|Agent|Task|mcp__.*",
         "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/diario.mjs\"", "timeout": 10 }]
       }
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Skill|Agent|Task|mcp__.*",
+        "matcher": "Bash|PowerShell|Monitor|Edit|Write|MultiEdit|NotebookEdit|Skill|Agent|Task|mcp__.*",
         "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/diario.mjs\"", "timeout": 10 }]
       }
     ],
