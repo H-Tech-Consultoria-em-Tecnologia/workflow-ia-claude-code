@@ -75,7 +75,7 @@ Clone it and run `node --test testes/*.test.mjs`. Read [CONTRIBUTING.md](CONTRIB
 
 **Vinicius Alves Graciano**, founder of [H.Tech](https://www.htech.technology/en?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme-en), a Brazilian consultancy, and acting CTO.
 
-16 years in technology, more than 75 projects delivered and 15 teams led. Author of [Tech Maturity](https://www.amazon.com/dp/B0HRTJ8B16).
+16 years in technology, more than seventy projects delivered and 15 teams led. Author of [Tech Maturity](https://www.amazon.com/dp/B0HRTJ8B16).
 
 [Site](https://www.htech.technology/en/vinicius) · [LinkedIn](https://www.linkedin.com/in/viniciusalvesgraciano) · [Instagram](https://www.instagram.com/viniciusalvesgraciano/) · [YouTube](https://www.youtube.com/@h.techconsulting)
 

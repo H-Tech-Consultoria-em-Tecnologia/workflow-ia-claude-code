@@ -146,7 +146,7 @@ Para mexer no código: `git clone`, depois `node --test testes/*.test.mjs`. Não
 
 **Vinicius Alves Graciano**, fundador da [H.Tech](https://www.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia) e CTO em exercício.
 
-16 anos em tecnologia, mais de 75 projetos entregues e 15 times liderados.<br>
+16 anos em tecnologia, mais de setenta projetos entregues e 15 times liderados.<br>
 Autor de três livros, e escreve código todo dia.<br>
 Criou este método nos projetos da H.Tech e abriu para quem quiser usar.
 
@@ -161,8 +161,6 @@ Criou este método nos projetos da H.Tech e abriu para quem quiser usar.
 | [IA Aplicada à Sua Empresa](https://www.amazon.com.br/dp/B0HRJ1KW54) | É dono ou gestor de pequena e média empresa |
 
 **Precisa de ajuda para aplicar?** No [Diagnóstico gratuito](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme), você responde 12 perguntas em uns 3 minutos. O resultado sai na hora, depois que você deixa seus dados. A [consultoria de IA](https://www.htech.technology/consultoria-de-ia?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme) implanta com o seu time, um processo de cada vez.
-
-A **H.Tech Evolve** vai ler o repositório e explicar a situação a quem conduz a operação de tecnologia, de graça. Em breve.
 
 Ajudou? Uma estrela faz outra pessoa achar.
 
