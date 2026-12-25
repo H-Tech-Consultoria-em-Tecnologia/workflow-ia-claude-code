@@ -1,0 +1,22 @@
+# Só roda quando alguém da H.Tech aperta o botão. Sem segredo e sem permissão de escrita.
+name: Testes no Windows, no Mac e no Linux
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  testes:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --test testes/*.test.mjs exemplo/*.test.mjs
+        shell: bash

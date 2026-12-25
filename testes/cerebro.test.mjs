@@ -4,10 +4,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { conferir, criar, indice } from '../plugin/scripts/cerebro.mjs';
 import { revisarTexto } from '../plugin/scripts/texto.mjs';
 
-const AGORA = Date.parse('2026-12-25T12:00:00'), S = new URL('../plugin/scripts/cerebro.mjs', import.meta.url).pathname;
+const AGORA = Date.parse('2026-12-25T12:00:00'), S = fileURLToPath(new URL('../plugin/scripts/cerebro.mjs', import.meta.url));
 const vazia = () => mkdtempSync(join(tmpdir(), 'wia-cerebro-'));
 const pag = (o, corpo = '') => `---\n${Object.entries({ dono: 'Ana', origem: 'reunião', vale_ate: '2027-06-01', ...o }).map(([k, v]) => `${k}: ${v}`).join('\n')}\n---\n${corpo}`;
 function pronto(arqs = {}) { const d = vazia(); criar(d, 'Padaria'); writeFileSync(join(d, '40 Conhecimento/Quem cuida de que.md'), pag({})); for (const [n, t] of Object.entries(arqs)) writeFileSync(join(d, n), t); writeFileSync(join(d, 'INDICE.md'), indice(d)); return d; }
@@ -42,7 +43,7 @@ test('cérebro: o comando devolve erro claro e nunca um rastro de pilha', () => 
   assert.equal(r('criar', d, 'Café & Cia').status, 0); assert.equal(r('conferir', d).status, 1); assert.equal(r('indice', d).status, 0);
 });
 test('cérebro: o caminho na configuração do projeto não desliga as regras da guarda', () => {
-  const d = vazia(), pede = (command) => spawnSync('node', [new URL('../plugin/hooks/guarda.mjs', import.meta.url).pathname], { input: JSON.stringify({ cwd: d, session_id: 's', tool_name: 'Bash', tool_input: { command } }), encoding: 'utf8' });
+  const d = vazia(), pede = (command) => spawnSync('node', [fileURLToPath(new URL('../plugin/hooks/guarda.mjs', import.meta.url))], { input: JSON.stringify({ cwd: d, session_id: 's', tool_name: 'Bash', tool_input: { command } }), encoding: 'utf8' });
   writeFileSync(join(d, '.workflow-ia.json'), JSON.stringify({ cerebro: '../base', regras: [{ comando: 'prisma db push', acao: 'barrar', motivo: 'Só por migração.' }] }));
   assert.match(pede('npx prisma db push').stdout + pede('npx prisma db push').stderr, /Só por migração/); assert.doesNotMatch(pede('ls').stdout, /deny|ask/);
 });

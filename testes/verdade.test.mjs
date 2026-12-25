@@ -4,13 +4,14 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { conferirFatos } from '../plugin/scripts/fatos.mjs';
 import { conferirItem, doKit, juntos } from '../plugin/scripts/radar.mjs';
 import { revisarTexto } from '../plugin/scripts/texto.mjs';
 import { registrar } from '../plugin/scripts/trilha.mjs';
 import { AREAS, abrir } from '../plugin/scripts/verificar.mjs';
 
-const P = (n) => new URL(`../${n}`, import.meta.url).pathname;
+const P = (n) => fileURLToPath(new URL(`../${n}`, import.meta.url));
 function repo(arqs = {}) { const d = mkdtempSync(join(tmpdir(), 'wia-')); execFileSync('git', ['init', '-q', '-b', 'main', d]); for (const [n, t] of Object.entries(arqs)) { mkdirSync(dirname(join(d, n)), { recursive: true }); writeFileSync(join(d, n), t); } return d; }
 
 test('radar do kit: todo item tem motivo, fonte ou opinião assumida, e validade', () => {

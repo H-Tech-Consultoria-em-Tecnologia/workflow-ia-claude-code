@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { conhecer } from '../plugin/scripts/conhecer.mjs';
 
 const por = (d, arqs) => { for (const [n, t] of Object.entries(arqs)) { mkdirSync(dirname(join(d, n)), { recursive: true }); writeFileSync(join(d, n), t); } };
@@ -28,7 +29,7 @@ test('conhecer: aponta onde se conserta de novo, o que se desfez e o que anda ju
 });
 test('conhecer: não mostra pessoa nem segredo, e diz quando o retrato envelheceu', () => {
   const r = repo(), chave = ['AKIA', 'ABCDEFGHIJKLMNOP'].join(''); for (let i = 0; i < 3; i++) commit(r, `fix: troca ${chave} de fulana@exemplo.com`, ['a.js']);
-  const roda = () => spawnSync('node', [new URL('../plugin/scripts/conhecer.mjs', import.meta.url).pathname], { cwd: r, encoding: 'utf8' }).stdout;
+  const roda = () => spawnSync('node', [fileURLToPath(new URL('../plugin/scripts/conhecer.mjs', import.meta.url))], { cwd: r, encoding: 'utf8' }).stdout;
   let s = roda(); assert.ok(!s.includes(chave) && !/fulana/i.test(s), s); assert.match(s, /Retrato: ainda não existe/);
   const h = execFileSync('git', ['-C', r, 'rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim(); por(r, { 'memoria/projeto.md': `# Retrato\n\nFeito no commit ${h}.\n` }); assert.match(roda(), /Retrato: em dia/);
   for (let i = 0; i < 51; i++) execFileSync('git', ['-C', r, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--no-gpg-sign', '--allow-empty', '-m', 'x'], { env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' } });

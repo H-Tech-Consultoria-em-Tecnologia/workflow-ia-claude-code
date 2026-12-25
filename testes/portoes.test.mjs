@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { julgarComando, julgarEdicao, separar } from '../plugin/hooks/guarda.mjs';
 import { impressao } from '../plugin/scripts/ficha.mjs';
 import { lerFrase } from '../plugin/scripts/portao.mjs';
@@ -11,7 +12,7 @@ import { conectorSensivel } from '../plugin/scripts/producao.mjs';
 import { conferirSkill, drift } from '../plugin/scripts/skills.mjs';
 import { auditar, lerTrilha, registrar } from '../plugin/scripts/trilha.mjs';
 
-const S = (n) => new URL(`../plugin/${n}`, import.meta.url).pathname;
+const S = (n) => fileURLToPath(new URL(`../plugin/${n}`, import.meta.url));
 const CHAVE = ['AKIA', 'ABCDEFGHIJKLMNOP'].join('');
 const por = (d, arqs) => { for (const [n, t] of Object.entries(arqs)) { mkdirSync(dirname(join(d, n)), { recursive: true }); writeFileSync(join(d, n), t); } };
 function repo(arqs = {}) { const d = mkdtempSync(join(tmpdir(), 'wia-')); execFileSync('git', ['init', '-q', '-b', 'feat', d]); por(d, arqs); return d; }

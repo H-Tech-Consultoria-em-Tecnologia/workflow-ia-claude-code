@@ -4,13 +4,14 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { julgarComando, julgarEdicao, pacotesNovos, separar } from '../plugin/hooks/guarda.mjs';
 import { TRILHAS, aceitar, conferir, impressao, sinaisDeRisco } from '../plugin/scripts/ficha.mjs';
 import { quebrar } from '../plugin/scripts/quebrar.mjs';
 import { examinar, relatorio } from '../plugin/scripts/raio-x.mjs';
 import { AREAS, abrir, medirBusca } from '../plugin/scripts/verificar.mjs';
 
-const S = (n) => new URL(`../plugin/${n}`, import.meta.url).pathname;
+const S = (n) => fileURLToPath(new URL(`../plugin/${n}`, import.meta.url));
 const CHAVE = ['AKIA', 'ABCDEFGHIJKLMNOP'].join('');
 function repo(arqs = {}) {
   const d = mkdtempSync(join(tmpdir(), 'wia-'));
@@ -153,7 +154,7 @@ test('verificação de rag: conta acerto, erro e página proibida', () => {
   assert.deepEqual([m.primeira, m.entreCinco, m.proibidas, m.erradas], [1, 1, 1, ['b']]);
 });
 test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
-  const pasta = new URL('../plugin/skills/', import.meta.url).pathname;
+  const pasta = fileURLToPath(new URL('../plugin/skills/', import.meta.url));
   const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
   assert.equal(textos.length, 25);
   assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 7);
@@ -164,7 +165,7 @@ test('o README publica o peso medido e cada skill cabe em 80 linhas', () => {
   assert.ok(leia.includes(`cerca de ${fixo} tokens`) && leia.includes(`em média, ${media} e`), `medido: ${fixo} e ${media}`);
 });
 test('o exemplo passa nos sete passos com o carimbo em dia', () => {
-  const r = new URL('../exemplo/', import.meta.url).pathname;
+  const r = fileURLToPath(new URL('../exemplo/', import.meta.url));
   const ficha = readFileSync(join(r, 'frentes/encomendas.md'), 'utf8');
   assert.equal(conferir(ficha, r), null); assert.ok(ficha.includes(`Aceito por: Dona Lia · código ${impressao(r)} `), 'o exemplo mudou depois do aceite');
 });
