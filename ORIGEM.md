@@ -19,6 +19,7 @@ Todo o texto e o código foram escritos para este repositório. As ideias vêm d
 | Forja e lacre de skill | Estudos sobre falhas em skills públicas e a lista da OWASP para agentes |
 | Conferência da resposta | Estudo sobre relato falso de agente; as regras e o código são nossos |
 | Professor e leitor | Lei da Linguagem Simples, estudo de vocabulário de IA e revisões de texto da casa |
+| Cérebro da organização | Painel da casa que mostrava como pendente o que já estava resolvido; as pastas e a conferência são nossas |
 | Radar com validade | Conselho técnico velho repetido como novo; a ideia de anéis vem da Thoughtworks |
 | Trilhas pelo risco | Queixa comum sobre fluxos que pesam em mudança pequena |
 | Aceite só por pessoa | Passo Assinar do método |

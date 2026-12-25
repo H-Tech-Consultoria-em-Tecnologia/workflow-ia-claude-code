@@ -29,6 +29,7 @@ Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha.
 | Quer conferir uma área | Use a skill da área: seguranca, arquitetura, ux-ui, testes, infraestrutura, observabilidade, codigo, contexto-tokens, rag ou memoria |
 | Quer que a IA conheça o projeto, ou uma skill para ele | Use a skill `conhecer` |
 | Quer escolher base, comparar opções ou saber o que há de novo | Use a skill `pesquisar` |
+| Quer organizar o conhecimento da empresa ou do time | Use a skill `cerebro` |
 | Quer melhorar um texto | Use a skill `professor` |
 | Só tem uma dúvida | Responda com a prova ou diga que não sabe. Não abra ficha |
 | Quer criar, mudar ou corrigir | Siga abaixo |

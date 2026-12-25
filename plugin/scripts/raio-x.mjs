@@ -10,7 +10,7 @@ import { conferir } from './ficha.mjs';
 import { acharSegredos, arquivoDeSegredo } from './segredos.mjs';
 
 const BEM = 'Bem', ATENCAO = 'Atenção', NAO = 'Não deu para ver';
-export const CONVITE = 'https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia';
+export const CONVITE = 'https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=raio-x';
 
 function guardaLigada(raiz, casa) {
   for (const p of [join(casa, 'settings.json'), join(raiz, '.claude/settings.json'), join(raiz, '.claude/settings.local.json')]) {

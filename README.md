@@ -20,13 +20,14 @@ Você precisa do Claude Code, do git e do Node 22 ou mais novo.
 2. Abra um projeto seu e escreva `/workflow-ia:fazer` com o que você quer, nas suas palavras.
 3. Não sabe por onde começar? Rode `/workflow-ia:raio-x`. Ele olha o projeto sem usar a rede.
 
-O resto o fluxo chama sozinho. Quatro comandos você também pode chamar:
+O resto o fluxo chama sozinho. Cinco comandos você também pode chamar:
 
 | Comando | Para quê |
 |---|---|
 | `/workflow-ia:conhecer` | A IA entende o seu projeto e cria skills para ele |
 | `/workflow-ia:pesquisar` | Escolher a base técnica ou saber se vale adotar uma novidade |
 | `/workflow-ia:professor` | Deixar um texto verdadeiro, claro e sem cara de IA |
+| `/workflow-ia:cerebro` | Montar o cérebro da sua organização no Obsidian |
 | `/workflow-ia:auditar` | Ver o que foi feito e quem decidiu |
 
 ## O que acontece depois do seu pedido
@@ -174,6 +175,26 @@ Skill genérica repete o que a IA já sabe. Rode `/workflow-ia:conhecer`, e ele:
 
 Se nada se repete, ele diz que o projeto não precisa de skill agora.
 
+## O cérebro da sua organização
+
+A mesma pergunta volta toda semana, e só uma pessoa sabe responder. Rode `/workflow-ia:cerebro`, e ele monta uma pasta que as pessoas abrem no [Obsidian](https://obsidian.md/license), gratuito também para empresa, e que a IA lê direto.
+
+| Pasta | O que guarda |
+|---|---|
+| `00 Painel` | O que espera decisão e em que pé está cada trabalho |
+| `10 Dias` | A anotação do dia |
+| `20 Ideias` | O que ainda não é compromisso |
+| `30 Decisoes` | O que foi decidido, por quê e o que foi recusado |
+| `40 Conhecimento` | Como se faz, com dono, origem e validade |
+| `90 Modelos` | O formato das páginas novas |
+
+1. Ele pergunta o que as pessoas mais repetem e quem responde hoje.
+2. Escreve com você as três primeiras páginas, sem importar tudo.
+3. Confere se uma IA que não viu a conversa acha a resposta e diz de que página tirou.
+4. Toda semana, um comando aponta página vencida ou sem dono, link quebrado, decisão parada, senha conhecida e cópia de conflito.
+
+São arquivos de texto na sua pasta. Se você deixar de usar o plugin ou o Obsidian, eles continuam abrindo. A página de entrada traz uma linha de crédito com link para a H.Tech, que você pode apagar.
+
 ## Skills que não mudam sozinhas
 
 Um [estudo com 42 mil skills públicas](https://arxiv.org/abs/2601.10338) achou ao menos uma falha de segurança em 26% delas. Aqui, uma skill do seu projeto só é aprovada depois de passar por quatro portas:
@@ -199,13 +220,14 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 - A conferência da resposta pega poucos tipos de afirmação. Causa, número, link e explicação errados passam por ela. Se a IA trabalhou em outra pasta, arquivo e commit não são conferidos. Teste rodado por um comando com outro nome pode gerar aviso à toa.
 - O script de texto procura vícios conhecidos em português. Texto limpo pode ser falso, e ele não diz quem escreveu.
 - O histórico só ajuda se os commits dizem quando é conserto (`fix:`, `corrige`). Arquivo muito consertado pode ser só arquivo muito usado.
+- O cérebro não controla quem vê cada página: quem abre a pasta lê tudo. O que ele não reconhece como senha passa pela conferência.
 - As verificações acham sinais. Zero achado não prova que está bom.
 - Foi testado só no Linux, com Node 22 e 26. Não foi testado no Mac, no Windows, no Codex nem no Cursor.
 - É uma versão nova. Os testes são automáticos e em sessões nossas; ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
 
 ## Quanto pesa
 
-As descrições que entram em toda conversa somam cerca de 1442 tokens. Uma skill inteira tem, em média, 425 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
+As descrições que entram em toda conversa somam cerca de 1525 tokens. Uma skill inteira tem, em média, 439 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
 
 ## Perguntas comuns
 
@@ -224,7 +246,7 @@ Este fluxo serve a quem desenvolve e roda na sua máquina. A **H.Tech Evolve** s
 ## Para ir além
 
 - **Ler:** os [livros da H.Tech](https://www.htech.technology/livros?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia) contam o porquê do método.
-- **Aplicar no seu projeto:** no [Diagnóstico](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia), a H.Tech lê o projeto com você e aponta o que resolver primeiro.
+- **Montar o cérebro da empresa inteira, ou aplicar no seu projeto:** no [Diagnóstico](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme), a H.Tech lê a situação com você. Você sai sabendo o que resolver primeiro.
 - **Acompanhar:** [@h.techconsultoria](https://www.instagram.com/h.techconsultoria/) no Instagram.
 
 ## Licença e origem
