@@ -2,7 +2,7 @@
 // Raio-x: sete perguntas sobre o repositório, respondidas nesta máquina, sem rede. Copyright 2026 H.Tech. Apache-2.0.
 //   raio-x.mjs [pasta] [--json]
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -54,7 +54,7 @@ export function relatorio(itens) {
     'Tudo foi lido nesta máquina e nada foi enviado. Da sua configuração do Claude Code, só foi lida a lista de plugins ligados.', '',
     `Quer que a H.Tech leia o projeto com você? ${CONVITE}`, 'O link marca só que você veio do kit. O resultado acima não vai junto.', ''].join('\n');
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const a = process.argv.slice(2);
   const r = examinar(resolve(a.find((x) => !x.startsWith('--')) || '.'));
   if (!r) { console.error('O raio-x precisa de uma pasta com git.'); process.exitCode = 2; }

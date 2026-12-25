@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Cérebro: monta e confere a base de conhecimento da organização, em pastas que o Obsidian abre. Sem rede. Copyright 2026 H.Tech. Apache-2.0.
 // Uso: cerebro.mjs criar <pasta> "<organização>" [--juntar]   |   conferir <pasta>   |   indice <pasta>
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -163,7 +163,7 @@ export function conferir(raiz, agora = Date.now()) {
   return a;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const args = process.argv.slice(2), juntar = args.includes('--juntar'), [acao, pasta, org] = args.filter((x) => x !== '--juntar');
   try {
     if (!pasta || !['criar', 'conferir', 'indice'].includes(acao) || (acao === 'criar' && !org?.trim())) throw new Error('uso: cerebro.mjs criar <pasta> "<organização>" [--juntar] | conferir <pasta> | indice <pasta>');

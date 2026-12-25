@@ -4,7 +4,7 @@
 //   skills.mjs provar <nome> <passou>/<total> <modelo>   registra o resultado dos casos
 //   skills.mjs drift                                compara tudo com o que a pessoa aprovou
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { acharSegredos, semFimDeLinha } from './segredos.mjs';
@@ -104,4 +104,4 @@ function principal([cmd, nome, ...r]) {
   else if (cmd === 'provar' && nome) fim(provarSkill(raiz, nome, ...r), `Prova registrada. Falta a pessoa escrever: aprovo skill ${nome} como <nome>`);
   else { console.error('Uso: skills.mjs conferir <nome> | provar <nome> <passou>/<total> <modelo> | drift'); process.exitCode = 2; }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2));

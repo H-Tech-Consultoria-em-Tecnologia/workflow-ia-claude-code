@@ -4,7 +4,7 @@
 //   verificar.mjs rag <casos.jsonl>   cada linha: {"pergunta","certa":["pagina"],"achou":["pagina",...],"proibida":["pagina"]}
 // São sinais: apontam onde olhar. Zero achado não prova que a área está boa.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, realpathSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { acharSegredos, arquivoDeSegredo } from './segredos.mjs';
@@ -228,4 +228,4 @@ function principal([area, alvo = '.']) {
   console.log(achados.length ? `${achados.length} ponto(s) para olhar em ${area}:\n${achados.map((x) => `- ${x}`).join('\n')}` : `Nenhum sinal de problema em ${area}. Siga com a parte que só uma pessoa confere.`);
   process.exitCode = achados.length ? 1 : 0;
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2));

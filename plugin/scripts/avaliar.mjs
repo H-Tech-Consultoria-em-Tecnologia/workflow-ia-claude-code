@@ -3,7 +3,7 @@
 //   avaliar.mjs placar <rodadas.jsonl>             sai com 1 quando a avaliação é fraca ou a regressão falhou
 //   avaliar.mjs comparar <antes.jsonl> <depois.jsonl>   sai com 1 quando algum caso piorou
 // Cada linha: {"caso":"devolucao-1","grupo":"regressao|capacidade|reserva","espera":"faz|nao-faz","rodada":1,"passou":true}
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const GRUPOS = ['regressao', 'capacidade', 'reserva'], pct = (n) => `${Math.round(n * 100)}%`;
@@ -59,4 +59,4 @@ function principal([acao, a, b]) {
     } else throw new Error('uso: avaliar.mjs placar <arquivo> | comparar <antes> <depois>');
   } catch (e) { console.error(`Não avaliei: ${e.message}.`); process.exitCode = 2; }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2));

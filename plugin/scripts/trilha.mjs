@@ -4,7 +4,7 @@
 //   trilha.mjs auditar          confere a trilha, os aceites, as liberações e as skills
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmdirSync, statSync, writeFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { esconderSegredos } from './segredos.mjs';
@@ -170,4 +170,4 @@ async function principal([cmd, frente]) {
     if (l.some((x) => x.ok === false)) process.exitCode = 1;
   } else { console.error('Uso: trilha.mjs linha [frente] | auditar'); process.exitCode = 2; }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2)).catch((erro) => { console.error(erro.message); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2)).catch((erro) => { console.error(erro.message); process.exitCode = 1; });

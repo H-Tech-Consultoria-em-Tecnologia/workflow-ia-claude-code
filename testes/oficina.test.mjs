@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -116,4 +116,12 @@ test('pasta do projeto: leva o que já existia, aceita outra pasta e recusa luga
   assert.equal(f('projeto', 'dentro').status, 2); por(pai, { 'ocupada/z.txt': 'z' }); assert.equal(f('projeto', '../ocupada').status, 2); assert.ok(existsSync(join(d, 'frentes/velha.md')));
   assert.equal(f('projeto', '../time').status, 0); for (const n of ['frentes/velha.md', 'frentes/nova.md', 'memoria/INDICE.md']) assert.ok(existsSync(join(pai, 'time', n)) && !existsSync(join(d, n)), n);
   por(d, { '.workflow-ia.local.json': '{"pastaDoProjeto":"../sumiu"}' }); const r = f('nova', 'z'); assert.equal(r.status, 2); assert.match(r.stderr, /não achei a pasta/); assert.ok(!existsSync(join(d, 'frentes')));
+});
+test('scripts: funcionam quando a pasta do plugin está atrás de um atalho', { skip: process.platform === 'win32' && 'atalho pede permissão no Windows' }, () => {
+  const d = mkdtempSync(join(tmpdir(), 'wia-atalho-')), a = join(d, 'plugin'); symlinkSync(S('.'), a);
+  for (const n of readdirSync(S('scripts')).filter((n) => /process\.argv\[1\]/.test(readFileSync(S(`scripts/${n}`), 'utf8')))) {
+    const r = spawnSync('node', [join(a, 'scripts', n)], { cwd: d, encoding: 'utf8', input: '{}' }); assert.ok((r.stdout + r.stderr).trim(), `${n} ficou calado`);
+  }
+  const g1 = spawnSync('node', [join(a, 'hooks/guarda.mjs')], { cwd: repo(), encoding: 'utf8', input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git push --force origin main' }, session_id: 'x' }) });
+  assert.match(g1.stdout + g1.stderr, /deny|barrad|force/i, 'a guarda também age');
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Cria a fundação de um projeto: regras, documentação viva, dados e, se pedir, o esqueleto em Rust. Sem rede. Copyright 2026 H.Tech. Apache-2.0.
 //   fundacao.mjs criar <pasta> "<nome>" [--rust] [--junto]     nunca escreve por cima; decisão e memória vão para a pasta do projeto, ou ficam com --junto
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gerar } from './docs.mjs';
@@ -36,4 +36,4 @@ function principal([acao, pasta, nome, ...op]) {
     console.log(`Criei ${feitos.length} arquivo(s):\n${feitos.map((x) => `- ${x}`).join('\n')}${base !== resolve(pasta) ? `\nDecisão e memória ficam em ${base}` : ''}${mantidos.length ? `\nJá existiam, e não mexi:\n${mantidos.map((x) => `- ${x}`).join('\n')}` : ''}`);
   } catch (e) { console.error(`Não criei: ${e.message}.`); process.exitCode = 2; }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2));

@@ -4,7 +4,7 @@
 //   demonstrar                desenha com dados inventados
 //   instalar [--trocar]       copia para a pasta do Claude Code e liga no settings.json, com cópia de segurança
 //   remover                   desliga e devolve a linha que havia antes
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
@@ -76,4 +76,4 @@ function principal([acao, extra]) {
     console.log(desenhar(e, { galho, frente: frenteAberta(e.workspace?.project_dir || pasta) }));
   } catch (e) { if (acao) { console.error(`Não fiz: ${e.message}.`); process.exitCode = 2; } else console.log('Workflow IA: sem dados para a linha de status'); }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2));

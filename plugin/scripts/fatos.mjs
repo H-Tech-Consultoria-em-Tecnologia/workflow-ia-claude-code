@@ -2,7 +2,7 @@
 // Fatos: compara o que um texto afirma com o que existe no projeto e com o que a trilha registrou.
 // Copyright 2026 H.Tech. Apache-2.0. Uso: fatos.mjs <arquivo.md>   Sem rede: link não é aberto.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { acharRaiz, lerTrilha } from './trilha.mjs';
@@ -39,7 +39,7 @@ export function conferirFatos(texto, raiz, { sessao } = {}) {
   }
   return [...new Set(errados)];
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const p = process.argv[2];
   if (!p || !existsSync(p)) { console.error('Uso: fatos.mjs <arquivo.md>'); process.exitCode = 2; } else {
     const e = conferirFatos(readFileSync(p, 'utf8'), acharRaiz());

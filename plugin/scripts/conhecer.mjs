@@ -2,7 +2,7 @@
 // Conhecer: lê os fatos do projeto e do histórico para dizer onde uma skill ajudaria. Só lê e não usa a rede.
 // Copyright 2026 H.Tech. Apache-2.0. Uso: conhecer.mjs
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { esconderSegredos } from './segredos.mjs';
@@ -80,4 +80,4 @@ function mostrar(x) {
   sec('Instruções e skills que já existem', [...x.instrucoes, ...(x.regras ? [`.claude/rules: ${x.regras} arquivos`] : []), ...x.skills.filter((s) => s.nome !== 'instrucoes').map((s) => `${s.nome}: ${s.estado}`)], 'nenhuma');
   return l.join('\n');
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(mostrar(conhecer(acharRaiz())));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) console.log(mostrar(conhecer(acharRaiz())));

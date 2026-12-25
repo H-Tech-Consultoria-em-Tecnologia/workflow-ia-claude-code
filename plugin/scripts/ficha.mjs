@@ -13,7 +13,7 @@
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { quebrar } from './quebrar.mjs';
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync, realpathSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { semFimDeLinha } from './segredos.mjs';
@@ -324,4 +324,4 @@ function principal([cmd, nome, ...resto]) {
   if (!carimbar('Testes', carimbo)) return;
   sair(ok ? 'Prova carimbada na ficha.' : 'O teste falhou; a falha foi carimbada na ficha.', ok ? 0 : 1);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2));

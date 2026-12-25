@@ -5,7 +5,7 @@
 //   docs.mjs carimbar <pagina> <nome>    registra que a página foi relida contra os arquivos que ela vigia
 // Uma página vigia arquivos com <!-- vigia: src/conta, api/rotas.ts -->
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { semFimDeLinha } from './segredos.mjs';
@@ -85,4 +85,4 @@ function principal([acao, a, ...b]) {
     else throw new Error('uso: docs.mjs gerar | conferir | carimbar <pagina> <nome>');
   } catch (e) { console.error(`Não fiz: ${e.message}.`); process.exitCode = 2; }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2));

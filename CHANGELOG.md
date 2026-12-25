@@ -2,6 +2,7 @@
 
 ## 2.5.0
 
+- **Segurança:** a guarda não barrava nada quando a pasta `~/.claude` era um atalho, como em quem usa dotfiles. Isso valia até a 2.4.1. Atualize.
 - **Repositório limpo:** spec, decisão e memória nascem numa pasta ao lado do código. Quem já guardava no código continua igual; `ficha.mjs projeto` leva para fora.
 - **Fundação de projeto:** `/workflow-ia:fundacao` cria regras, arquitetura, dados, tutorial e, se você quiser, um esqueleto em Rust testado.
 - **Linha de status:** `/workflow-ia:statusline` mostra contexto, cache, limite e trabalho sem aceite.

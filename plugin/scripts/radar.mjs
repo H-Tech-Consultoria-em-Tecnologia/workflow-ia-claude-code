@@ -2,7 +2,7 @@
 // Radar: práticas e bases com veredito, fonte e validade. Não usa a rede; quem pesquisa é a skill. Copyright 2026 H.Tech. Apache-2.0.
 //   radar.mjs ver [pratica|stack|tendencia] [palavra]   mostra o radar do kit com o do projeto por cima
 //   radar.mjs juntar <arquivo.json>           confere os itens e grava em memoria/radar.json
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { acharRaiz, garantirTrabalho, pastaDeTrabalho } from './trilha.mjs';
@@ -46,4 +46,4 @@ function principal([cmd, a, b]) {
   for (const x of l) console.log(`${x.vencido ? '[VENCIDO, pesquise de novo] ' : ''}${x.veredito.toUpperCase()} · ${x.nome}\n  Por quê: ${x.porque}\n  Quando: ${x.quando}\n  ${x.opiniao ? `Opinião: ${x.opiniao}\n  ` : ''}Visto em ${x.visto_em}${x.fontes.length ? `: ${x.fontes.join(' , ')}` : ''}`);
   if (!l.length) console.log('Nada no radar sobre isso. Pesquise e junte com fonte.');
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) principal(process.argv.slice(2));

@@ -2,7 +2,7 @@
 // Guarda: lê o pedido da IA antes de ele rodar e decide entre deixar, perguntar e barrar.
 // Copyright 2026 H.Tech. Apache-2.0. Se a própria guarda falhar, o comando não roda (onFailure: block).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -290,6 +290,6 @@ function principal() {
   if (participa(raiz)) registrar(raiz, { tipo: r.decisao === 'deny' ? 'barrada' : 'pergunta', ...nota });
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: r.decisao, permissionDecisionReason: `Workflow IA: ${r.motivo}` } }));
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try { principal(); } catch (erro) { console.error(`Workflow IA: a guarda falhou, então o pedido não roda (${erro.message}). A pessoa pode desligar o plugin em /plugin.`); process.exitCode = 2; }
 }

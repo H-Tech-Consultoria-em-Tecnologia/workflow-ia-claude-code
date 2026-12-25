@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Texto: aponta frase longa, enfeite e vício de escrita de IA em português. Copyright 2026 H.Tech. Apache-2.0.
 // Uso: texto.mjs <arquivo.md>...   São sinais. Texto limpo pode ser falso: confira os fatos antes.
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const VICIOS = [
@@ -25,7 +25,7 @@ export function revisarTexto(bruto) {
   });
   return achados.sort((a, b) => a.linha - b.linha);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const arqs = process.argv.slice(2); let n = 0;
   if (!arqs.length) { console.error('Uso: texto.mjs <arquivo.md>...'); process.exitCode = 2; }
   for (const a of arqs) for (const x of revisarTexto(readFileSync(a, 'utf8'))) { n++; console.log(`${a}:${x.linha} ${x.msg}: "${x.trecho}"`); }
