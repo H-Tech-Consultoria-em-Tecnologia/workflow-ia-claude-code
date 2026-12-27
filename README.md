@@ -167,6 +167,8 @@ Criou este método nos projetos da H.Tech e abriu para quem quiser usar.
 
 **Precisa de ajuda para aplicar?** No [Diagnóstico gratuito](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme), você responde 12 perguntas em uns 3 minutos. O resultado sai na hora, depois que você deixa seus dados. A [consultoria de IA](https://www.htech.technology/consultoria-de-ia?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme) implanta com o seu time, um processo de cada vez.
 
+**Quer medir o time inteiro?** A [H.Tech Evolve](https://evolve.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme) lê o Azure DevOps ou o GitHub, sem alterar nada, e mostra o que olhar primeiro. São sete dimensões e 86 indicadores, cada um com a fonte. A H.Tech opera a Evolve dentro do Conselho de Tecnologia e IA e da avaliação. [Veja a demonstração](https://demo.evolve.htech.technology/dashboard.html).
+
 Ajudou? Uma estrela faz outra pessoa achar.
 
 [Guia completo](docs/guia.md) · [Mudanças](CHANGELOG.md) · [De onde vem cada ideia](ORIGEM.md) · [Segurança](SECURITY.md) · Copyright 2026 H.Tech, licença [Apache 2.0](LICENSE)

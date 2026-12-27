@@ -83,4 +83,6 @@ Clone it and run `node --test testes/*.test.mjs`. Read [CONTRIBUTING.md](CONTRIB
 
 <br clear="left">
 
+**Want to measure the whole team?** [H.Tech Evolve](https://evolve.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme-en) (page in Portuguese) reads Azure DevOps or GitHub, changes nothing, and shows what to look at first. It covers seven dimensions and 86 indicators, each with its source. H.Tech runs it as part of its technology and AI advisory work and its assessments. [See the demo](https://demo.evolve.htech.technology/dashboard.html).
+
 Copyright 2026 H.Tech, [Apache 2.0](LICENSE).
