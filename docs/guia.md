@@ -98,7 +98,7 @@ Um [estudo de 2026](https://arxiv.org/abs/2611.25760) leu 435 relatos de agentes
 | A IA diz | O script confere |
 |---|---|
 | "Os testes passaram" | Houve teste nesta conversa, ele não falhou e o código não mudou depois |
-| `src/conta.js:42` | O arquivo existe e tem essa linha |
+| `src/conta.js:42` ou `src/tela inicial/ação.ts:2-8` | O arquivo existe e contém a linha ou o intervalo inteiro, contado a partir de 1 |
 | "Está no commit abc1234" | O commit existe |
 
 Se não bate, a IA recebe a resposta de volta uma vez, para corrigir na sua frente. O caso entra na trilha.

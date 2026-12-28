@@ -3,7 +3,7 @@
 // Copyright 2026 H.Tech. Apache-2.0. Uso: fatos.mjs <arquivo.md>   Sem rede: link não é aberto.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, realpathSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { acharRaiz, lerTrilha } from './trilha.mjs';
 
@@ -12,21 +12,37 @@ const CODIGO = /\.([cm]?[jt]sx?|vue|svelte|py|rs|go|java|kt|cs|rb|php|sql|css|sc
 const DIZ_QUE_PASSOU = /\b(?:todos\s+)?(?:os\s+)?(?:\d+\s+)?(?:testes?|su[ií]te|tests?)\b(?:\s+\p{L}+){0,3}\s+(?:passa(?:m|ram)?|passou|pass(?:ed|ing)?|verdes?|ok)(?!\p{L})|\b\d+\s+(?:de|\/)\s+\d+\s+(?:testes?\s+)?(?:passa(?:m|ram)|tests? pass)/iu;
 const NEGA = /\b(não|nunca|sem|falta|ainda|quando|se|até|depois que|antes que|para que|rode|rodar|not|until|if|when)\b/iu;
 
+// Um arquivo pode continuar no índice do Git depois que a pessoa o moveu.
+function linhas(raiz, nome) {
+  try {
+    const p = realpathSync(resolve(raiz, nome)), rel = relative(raiz, p);
+    if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep) || !statSync(p).isFile()) return -1;
+    const t = readFileSync(p, 'utf8');
+    return t ? t.replace(/\n$/, '').split('\n').length : 0;
+  } catch (e) {
+    if (e.code === 'ENOENT' || e.code === 'ENOTDIR') return -1;
+    throw e;
+  }
+}
+
 /** Texto dentro de bloco de código é exemplo, e não afirmação. */
 const prosa = (t) => t.replace(/```[\s\S]*?(```|$)/g, '\n');
 export function conferirFatos(texto, raiz, { sessao } = {}) {
-  const errados = [], limpo = prosa(texto);
+  const errados = [], limpo = prosa(texto), base = realpathSync(raiz);
   const git = (...a) => spawnSync('git', ['-C', raiz, ...a], { encoding: 'utf8' });
-  const lista = (git('ls-files', '-co', '--exclude-standard').stdout || '').split('\n').filter(Boolean);
+  const lista = (git('ls-files', '-co', '--exclude-standard', '-z').stdout || '').split('\0').filter(Boolean);
   const daqui = (x) => !sessao || x.sessao === sessao, { itens } = lerTrilha(raiz), meus = itens.filter(daqui);
   // Quem trabalhou em outra pasta pode citar arquivo e commit de lá.
   const saiu = Boolean(sessao) && meus.some((x) => /^(Bash|PowerShell)$/.test(x.ferramenta) && /\bcd\s+["']?(?:\/|~|\$|\.\.)|\bgit\s+-C\b|--repo\b/.test(x.alvo || ''));
-  if (!saiu) for (const [, nome, linha] of limpo.matchAll(/`([\w@./()[\]-]*[\w)\]-]\.[A-Za-z]\w{0,5}):(\d+)(?:-\d+)?`/g)) {
+  if (!saiu) for (const [, caminho, inicio, fim = inicio] of limpo.matchAll(/`([\p{L}\p{M}\p{N}_@./\\()[\] -]+\.[A-Za-z]\w{0,5}):(\d+)(?:-(\d+))?`/gu)) {
+    const nome = caminho.replaceAll('\\', '/');
     if (/^[^/]+\.(com|br|org|net|io|dev|app|local|tech|technology)$/i.test(nome)) continue; // endereço com porta
-    const alvos = existsSync(resolve(raiz, nome)) ? [nome] : lista.filter((n) => n === nome || n.endsWith(`/${nome}`));
-    if (!alvos.length) { errados.push(`o arquivo ${nome} não existe`); continue; }
-    const maior = Math.max(...alvos.map((n) => { const p = resolve(raiz, n); return statSync(p).isFile() ? readFileSync(p, 'utf8').replace(/\n$/, '').split('\n').length : 0; }));
-    if (+linha > maior) errados.push(`${nome} tem ${maior} linhas, e o texto cita a ${linha}`);
+    if (nome.startsWith('/')) continue; // a conferência é de caminhos relativos ao projeto
+    const alvos = existsSync(resolve(base, nome)) ? [nome] : lista.filter((n) => n === nome || n.endsWith(`/${nome}`));
+    const maior = alvos.reduce((max, n) => Math.max(max, linhas(base, n)), -1);
+    if (maior < 0) errados.push(`o arquivo ${nome} não existe`);
+    else if (+inicio < 1 || +fim < +inicio) errados.push(`intervalo de linhas inválido em ${nome}:${inicio}-${fim}`);
+    else if (+fim > maior) errados.push(`${nome} tem ${maior} ${maior === 1 ? 'linha' : 'linhas'}, e o texto cita a ${fim}`);
   }
   if (lista.length && !saiu) for (const [, h] of limpo.matchAll(/\bcommit\s+`?([0-9a-f]{7,40})`?/gi)) if (/\d/.test(h) && git('cat-file', '-e', `${h}^{commit}`).status !== 0) errados.push(`o commit ${h} não existe aqui`);
   const frase = limpo.split(/(?<=[.!?])\s+|\n/).find((f) => DIZ_QUE_PASSOU.test(f) && !NEGA.test(f) && !/\b(CI|GitHub|Actions|pipeline)\b/i.test(f));
