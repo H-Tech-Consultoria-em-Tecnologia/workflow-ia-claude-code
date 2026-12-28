@@ -255,7 +255,8 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 - A trilha acusa mudança no meio. Quem tem acesso à máquina pode refazer o arquivo inteiro; o aceite no commit ajuda a perceber.
 - O placar dos casos de uma skill é contado pela IA. Leia os casos antes de aprovar.
 - A trilha é sugerida por palavras e caminhos. Risco escrito de outro jeito pode escapar; por isso a pessoa confirma.
-- A quebra de propósito testa até seis linhas de um arquivo. Ela mostra teste fraco, mas não prova que o teste é completo.
+- A ficha compara o código antes e depois do teste ou da quebra. Arquivo novo também conta, salvo os ignorados pelo Git e os de `frentes/` e `.workflow-ia/`. Se der diferença, confira a mudança e repita a prova. Uma mudança desfeita entre as duas leituras pode passar despercebida.
+- A quebra de propósito testa até seis linhas de um arquivo. Use um comando que termine com 0 para sucesso e 1 para falha do teste. Outra saída, interrupção ou prazo vencido deixa a prova inconclusiva. Se o comando também devolve 1 para erros de sintaxe, confira a causa da falha.
 - O revisor também é uma IA. Ele erra e deixa passar.
 - A conferência da resposta pega poucos tipos de afirmação. Causa, número, link e explicação errados passam por ela. Se a IA trabalhou em outra pasta, arquivo e commit não são conferidos. Teste rodado por um comando com outro nome pode gerar aviso à toa.
 - O script de texto procura vícios conhecidos em português. Texto limpo pode ser falso, e ele não diz quem escreveu.

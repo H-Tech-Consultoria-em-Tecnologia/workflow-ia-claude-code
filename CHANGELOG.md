@@ -1,5 +1,10 @@
 # Mudanças
 
+## Ainda sem versão
+
+- Se o código mudar durante o teste ou a quebra de propósito, a ficha pede uma nova prova.
+- A quebra fica inconclusiva se o teste exceder o prazo, não iniciar, for interrompido ou terminar com código diferente de 0 e 1.
+
 ## 2.6.0
 
 - **Trabalhar sem você na tela:** `/workflow-ia:sozinho` fecha o escopo com você e confere se dá para começar. Depois, entrega a frase do `/goal` que mantém a IA trabalhando.

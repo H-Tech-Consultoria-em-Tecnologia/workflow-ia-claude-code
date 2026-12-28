@@ -305,22 +305,25 @@ function principal([cmd, nome, ...resto]) {
     if (!c) return sair('A revisão precisa de um repositório git.', 2);
     return carimbar('Revisão', `${parecer} em ${agora()} · código ${c} · ${resumo.join(' ').replace(/\s+/g, ' ')}`) && sair('Parecer carimbado na ficha.', 0);
   }
+  const antes = impressao(raiz);
+  if (!antes) return sair('A prova precisa de um repositório git.', 2);
+  const inconclusiva = (campo, motivo) => carimbar(campo, `inconclusiva em ${agora()}`) && sair(motivo, 2);
   if (cmd === 'quebrar') {
     const i = resto.indexOf('--'), alvo = resto[0], teste = resto.slice(i + 1);
     if (i !== 1 || !teste.length) return sair('Uso: ficha.mjs quebrar <nome> <arquivo> -- <comando de teste>', 2);
     let r;
-    try { r = quebrar(raiz, alvo, teste); } catch (erro) { return sair(erro.message, 2); }
+    try { r = quebrar(raiz, alvo, teste); } catch (erro) { return inconclusiva('Quebra', erro.message); }
+    if (antes !== impressao(raiz)) return inconclusiva('Quebra', 'O código mudou durante a quebra. Confira a mudança e rode de novo.');
     r.passaram.forEach((x) => console.log(`- o teste não percebeu: ${x}`));
-    return carimbar('Quebra', `${r.total - r.passaram.length} de ${r.total} percebidas em ${agora()} · código ${impressao(raiz)} · ${alvo}`)
+    return carimbar('Quebra', `${r.total - r.passaram.length} de ${r.total} percebidas em ${agora()} · código ${antes} · ${alvo}`)
       && sair(`${r.total - r.passaram.length} de ${r.total} quebras percebidas. O arquivo voltou ao que era.`, r.total && !r.passaram.length ? 0 : 1);
   }
   const comando = resto[0] === '--' ? resto.slice(1) : resto;
   if (!comando.length) return sair('Diga o comando: ficha.mjs rodar <nome> -- npm test', 2);
-  const antes = impressao(raiz);
-  if (!antes) return sair('A prova precisa de um repositório git.', 2);
   const r = spawnSync(comando[0], comando.slice(1), { stdio: 'inherit', cwd: raiz });
+  if (antes !== impressao(raiz)) return inconclusiva('Testes', 'O código mudou durante o teste. Confira a mudança e rode de novo.');
   const ok = r.status === 0;
-  const carimbo = `${ok ? 'passou' : 'falhou'} em ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · código ${impressao(raiz)} · \`${comando.join(' ')}\``;
+  const carimbo = `${ok ? 'passou' : 'falhou'} em ${agora()} · código ${antes} · \`${comando.join(' ')}\``;
   if (!carimbar('Testes', carimbo)) return;
   sair(ok ? 'Prova carimbada na ficha.' : 'O teste falhou; a falha foi carimbada na ficha.', ok ? 0 : 1);
 }

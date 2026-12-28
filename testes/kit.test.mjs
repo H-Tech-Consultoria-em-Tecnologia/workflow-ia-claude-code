@@ -78,6 +78,9 @@ test('ficha: percorre os sete passos e a prova vence quando o código muda', () 
   assert.match(conferir(readFileSync(arq, 'utf8'), r).erros.join(), /quebra de propósito.*quem não escreveu/s);
   assert.equal(f('quebrar', 'caixa', 'soma.js', '--', 'true').status, 1);
   troca({ 'Quebra explicada': 'não há condição no arquivo' });
+  assert.equal(f('quebrar', 'caixa', 'soma.js', '--', process.execPath, '-e', 'process.exit(2)').status, 2);
+  assert.match(conferir(readFileSync(arq, 'utf8'), r).erros.join(), /falta a quebra de propósito/, 'a explicação não vale para quebra inconclusiva');
+  assert.equal(f('quebrar', 'caixa', 'soma.js', '--', 'true').status, 1);
   assert.equal(f('revisar', 'caixa', 'volta', 'soma errada').status, 0); assert.match(conferir(readFileSync(arq, 'utf8'), r).erros.join(), /devolveu/);
   assert.equal(f('revisar', 'caixa', 'aprovada', 'conferi R1').status, 0);
   troca({ 'Concluiu sem ajuda': 'sim', 'Número depois': '9 min' }); assert.equal(para(), 'assinar');
@@ -87,6 +90,16 @@ test('ficha: percorre os sete passos e a prova vence quando o código muda', () 
   troca({ Guia: 'guia.md', 'Lição': 'medir antes', Destino: 'ficou no projeto' }); assert.equal(para(), 'fim');
   const antes = impressao(r); por(r, { 'soma.js': '2' }); assert.notEqual(impressao(r), antes); assert.equal(para(), 'fim', 'o aceite vale para o código aceito');
   troca({ 'Aceito por': '' }); assert.equal(para(), 'provar', 'sem aceite, a prova vence');
+});
+test('ficha: se o código muda durante o teste, nem a saída zero vale de prova', () => {
+  const r = repo({ 'soma.js': '1', '.gitignore': 'cache.tmp\n', 'frentes/caixa.md': '## Trilha\n- Escolha: rápida\n- Motivo: texto\n## Especificar\n- Problema: erro\n- Fica fora: resto\n- R1: título\n## Provar\n- Testes:\n' });
+  const rodar = (js) => spawnSync(process.execPath, [S('scripts/ficha.mjs'), 'rodar', 'caixa', '--', process.execPath, '-e', js], { cwd: r, encoding: 'utf8' });
+  const prova = () => conferir(readFileSync(join(r, 'frentes/caixa.md'), 'utf8'), r, 'provar');
+  assert.equal(rodar("require('node:fs').writeFileSync('cache.tmp', '1')").status, 0); assert.equal(prova(), null);
+  const x = rodar("require('node:fs').writeFileSync('soma.js', '2')");
+  assert.equal(x.status, 2); assert.match(x.stderr, /mudou durante/); assert.equal(prova().passo, 'provar');
+  assert.equal(readFileSync(join(r, 'soma.js'), 'utf8'), '2');
+  assert.equal(rodar('process.exit(0)').status, 0); assert.equal(prova(), null);
 });
 test('raio-x: nunca dá Bem só pela presença de teste ou de guarda', () => {
   const casa = mkdtempSync(join(tmpdir(), 'casa-'));
@@ -119,6 +132,25 @@ test('quebra de propósito: separa teste forte de teste fraco e devolve o arquiv
   assert.equal(readFileSync(join(r, 'm.mjs'), 'utf8'), cod);
   assert.throws(() => quebrar(r, '../x', ['true'])); assert.throws(() => quebrar(r, 'm.mjs', ['false']), /já falha/);
   por(r, { 'm.mjs.antes-da-quebra': cod }); assert.throws(() => quebrar(r, 'm.mjs', ['true']), /interrompida/);
+});
+test('quebra de propósito: o prazo vencido não conta como detecção e o original volta', () => {
+  const cod = 'module.exports = true;\r\n', r = repo({ 'm.js': cod });
+  const teste = [process.execPath, '-e', "if (!require('./m.js')) setInterval(() => {}, 1000)"];
+  assert.throws(() => quebrar(r, 'm.js', teste, 2000), /m\.js:1.*prazo/);
+  assert.equal(readFileSync(join(r, 'm.js'), 'utf8'), cod);
+  assert.ok(!readdirSync(r).includes('m.js.antes-da-quebra'));
+  assert.throws(() => quebrar(r, 'm.js', [join(r, 'nao-existe')]), /ENOENT/);
+});
+test('ficha: erro de execução ou mudança durante a quebra invalida o resultado anterior', () => {
+  const cod = 'module.exports = true;', r = repo({ 'm.js': cod, 'frentes/caixa.md': '## Provar\n- Quebra:\n' });
+  const rodar = (js) => spawnSync(process.execPath, [S('scripts/ficha.mjs'), 'quebrar', 'caixa', 'm.js', '--', process.execPath, '-e', "if (!require('./m.js')) { " + js + ' }'], { cwd: r, encoding: 'utf8' });
+  const ficha = () => readFileSync(join(r, 'frentes/caixa.md'), 'utf8');
+  assert.equal(rodar('process.exit(1)').status, 0); assert.match(ficha(), /1 de 1 percebidas/);
+  const erro = rodar('process.exit(2)');
+  assert.equal(erro.status, 2); assert.match(erro.stderr, /m\.js:1.*código 2/); assert.doesNotMatch(ficha(), /percebidas/);
+  const mudou = rodar("require('node:fs').writeFileSync('outro.js', '2'); process.exit(1)");
+  assert.equal(mudou.status, 2); assert.match(mudou.stderr, /mudou durante/); assert.doesNotMatch(ficha(), /percebidas/);
+  assert.equal(readFileSync(join(r, 'm.js'), 'utf8'), cod);
 });
 test('guarda: pacote novo pergunta, pacote do projeto passa', () => {
   const o = { conhecidos: '{"dependencies":{"react":"1"}}' };
