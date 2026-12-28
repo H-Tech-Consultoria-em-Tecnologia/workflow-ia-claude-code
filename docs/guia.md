@@ -163,6 +163,31 @@ A mesma pergunta volta toda semana, e só uma pessoa sabe responder. Rode `/work
 
 São arquivos de texto na sua pasta. Se você deixar de usar o plugin ou o Obsidian, eles continuam abrindo. A página de entrada traz uma linha de crédito com link para a H.Tech, que você pode apagar.
 
+## Trabalhar sem você na tela
+
+`/workflow-ia:sozinho` serve para trabalho com escopo definido. Ele não serve para descobrir o que construir.
+
+1. **Escopo.** A IA procura tudo que a faria parar e pergunta agora. Você diz o que ela pode decidir e o que é só seu.
+2. **Conferência.** Um script só libera com pergunta zerada, branch própria, nada solto e o teste passando.
+3. **Partida.** Você liga o modo automático com Shift+Tab e cola a frase `/goal` que o script mostrou.
+4. **Turno.** A cada parte pronta, um commit. Dúvida sua vira anotação, e a IA segue em outra parte.
+5. **Volta.** O relatório mostra o que terminou, o que espera você, o que ela escolheu e o que foi barrado.
+
+| O que prende a IA de madrugada | O que acontece aqui |
+|---|---|
+| Uma pergunta na tela | É recusada, anotada e respondida por você de manhã |
+| Um comando que pede o seu ok | O mesmo. Publicar, juntar PR e aceitar continuam só com você |
+| "Terminei", sem ter terminado | O `/goal` lê a saída de um script, e não a opinião da IA |
+| Trabalho que nunca acaba | Para na hora marcada, até 12 horas, ou no limite de turnos |
+
+O que ele não resolve:
+
+- O computador precisa ficar ligado e sem suspender.
+- O trabalho gasta o limite do seu plano, ou dinheiro, se você paga por uso.
+- O próprio Claude Code ainda pode perguntar algo depois de vários bloqueios seguidos.
+- A hora marcada vale para a conversa em que você preparou o turno. Em outra, vale só o limite de turnos.
+- Não use o modo que pula as permissões. A documentação do [modo automático](https://code.claude.com/docs/en/permission-modes) e do [/goal](https://code.claude.com/docs/en/goal) explica as diferenças.
+
 ## Repositório limpo: a pasta do projeto
 
 Fluxo com spec costuma encher o repositório de arquivo que não é produto. Aqui, a primeira ficha cria uma pasta ao lado: `loja` ganha `loja-projeto`.
@@ -246,4 +271,4 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 
 ## Quanto pesa
 
-As descrições que entram em toda conversa somam cerca de 2086 tokens. Uma skill inteira tem, em média, 490 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
+As descrições que entram em toda conversa somam cerca de 2159 tokens. Uma skill inteira tem, em média, 503 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.

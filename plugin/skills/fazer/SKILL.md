@@ -30,7 +30,7 @@ Você conduz. A pessoa não precisa conhecer o método, os comandos nem a ficha.
 | Quer que a IA conheça o projeto, ou uma skill para ele | Use a skill `conhecer` |
 | Quer escolher base, comparar opções ou saber o que há de novo | Use a skill `pesquisar` |
 | Quer começar um sistema do zero, ou arrumar a base de um | Use a skill `fundacao` |
-| Organizar conhecimento, melhorar texto, medir a IA ou ver o uso na tela | Skills `cerebro`, `professor`, `avaliar` ou `statusline` |
+| Organizar conhecimento, melhorar texto, medir a IA, ver o uso ou deixar você trabalhando sem ela | Skills `cerebro`, `professor`, `avaliar`, `statusline` ou `sozinho` |
 | Só tem uma dúvida | Responda com a prova ou diga que não sabe. Não abra ficha |
 | Quer criar, mudar ou corrigir | Siga abaixo |
 

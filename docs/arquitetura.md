@@ -21,7 +21,7 @@ flowchart TD
 |---|---|---|
 | `plugin/skills/` | Um passo ou uma área por pasta | Até 80 linhas, em português simples |
 | `plugin/scripts/` | Conferência que não depende de IA | Sem rede e sem dependência |
-| `plugin/hooks/` | Ligação com o Claude Code | A guarda com defeito trava; os outros ganchos só avisam |
+| `plugin/hooks/` | Ligação com o Claude Code | A guarda com defeito trava. Os outros avisam, e dois param o turno sozinho na hora marcada |
 | `plugin/agents/` | Quem revisa e quem lê sem ver a conversa | Só leitura |
 | `plugin/modelos/` | Arquivos que a fundação copia | Compila e passa nas próprias conferências |
 | `plugin/output-styles/` | O estilo Claro | Orienta; não garante |

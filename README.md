@@ -68,6 +68,7 @@ O caminho encolhe quando o risco é pequeno. Trocar um texto não pede o cuidado
 | Você quer | Digite |
 |---|---|
 | Conduzir um pedido até a pessoa usar | `/workflow-ia:fazer` |
+| Deixar a IA trabalhando e sair da tela | `/workflow-ia:sozinho` |
 | Começar um projeto com base sólida | `/workflow-ia:fundacao` |
 | Ver contexto, cache e limite na tela | `/workflow-ia:statusline` |
 | Saber se a IA melhorou ou piorou | `/workflow-ia:avaliar` |
@@ -84,6 +85,16 @@ As outras 23 skills entram sozinhas, quando o trabalho pede:
 - **Proteger:** segurança, governança de dados, infraestrutura e observabilidade.
 - **Gastar menos:** cache, contexto e tokens.
 - **Não esquecer:** documentação viva, memória e RAG.
+
+### Feche o escopo e saia da tela
+
+`/workflow-ia:sozinho` é para quem passa a noite aprovando um comando por vez. Você responde tudo antes, escolhe a hora de parar e vai dormir.
+
+- **Antes:** ele só começa com o escopo sem dúvida, uma branch própria e o teste passando.
+- **Durante:** dúvida que é sua fica anotada, e a IA segue em outra parte. Publicar continua proibido.
+- **De manhã:** um relatório diz o que terminou, o que espera você e o que ela decidiu.
+
+Ele usa o `/goal` e o modo automático do próprio Claude Code. [Veja como funciona](docs/guia.md#trabalhar-sem-você-na-tela).
 
 ### Veja antes de estourar
 

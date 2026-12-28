@@ -49,6 +49,7 @@ In a [2026 study](https://arxiv.org/abs/2611.25760) of 435 coding-agent reports,
 | Command | What it does |
 |---|---|
 | `/workflow-ia:fazer` | Drives a request until someone is using it |
+| `/workflow-ia:sozinho` | Works while you are away: closes the scope with you, never waits on a question, stops on time and leaves a report |
 | `/workflow-ia:fundacao` | Starts a project with layers, data ownership, a tutorial and, if you want, a tested Rust skeleton |
 | `/workflow-ia:statusline` | Shows context, cache hit rate, limits and unsigned work |
 | `/workflow-ia:avaliar` | Builds and reads AI evals from real failures |

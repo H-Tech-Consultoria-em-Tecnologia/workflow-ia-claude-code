@@ -20,7 +20,7 @@ export function acharRaiz(cwd = process.cwd()) {
 export const participa = (raiz) => MARCAS.some((m) => existsSync(join(raiz, m)));
 
 /** Numa pasta de git worktree, devolve a pasta principal do repositório: as duas dividem o mesmo trabalho. */
-function principalDe(raiz) {
+export function principalDe(raiz) {
   const g = join(raiz, '.git');
   try { return statSync(g).isFile() ? resolve(raiz, readFileSync(g, 'utf8').match(/^gitdir:\s*(.+?)[\\/]\.git[\\/]worktrees[\\/]/m)?.[1] || '.') : raiz; } catch { return raiz; }
 }
@@ -73,7 +73,7 @@ export function garantirTrabalho(raiz) {
 export function pastaDeEstado(raiz) {
   const p = join(raiz, '.workflow-ia');
   if (!existsSync(p)) mkdirSync(p, { recursive: true });
-  if (!existsSync(join(p, '.gitignore'))) writeFileSync(join(p, '.gitignore'), '# Fica nesta máquina: pode citar caminho e comando seu.\ntrilha.jsonl\npendentes.json\natual\ntrava/\n');
+  if (!existsSync(join(p, '.gitignore'))) writeFileSync(join(p, '.gitignore'), '# Fica nesta máquina: pode citar caminho e comando seu.\ntrilha.jsonl\npendentes.json\nsozinho.json\natual\ntrava/\n');
   return p;
 }
 

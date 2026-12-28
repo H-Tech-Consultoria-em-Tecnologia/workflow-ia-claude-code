@@ -1,5 +1,12 @@
 # Mudanças
 
+## 2.6.0
+
+- **Trabalhar sem você na tela:** `/workflow-ia:sozinho` fecha o escopo com você e confere se dá para começar. Depois, entrega a frase do `/goal` que mantém a IA trabalhando.
+- **Pergunta não prende mais a madrugada:** o que pediria a sua resposta é recusado e anotado. A IA segue em outra parte.
+- **Hora para acabar:** o turno para na hora que você escolheu, e o limite é de 12 horas.
+- **Relatório da volta:** o que terminou, o que espera você, o que a IA decidiu e o que a guarda barrou.
+
 ## 2.5.0
 
 - **Segurança:** a guarda não barrava nada quando a pasta `~/.claude` era um atalho, como em quem usa dotfiles. Isso valia até a 2.4.1. Atualize.

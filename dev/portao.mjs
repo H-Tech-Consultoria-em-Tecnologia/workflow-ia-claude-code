@@ -17,7 +17,7 @@ else {
     .map(([t, onde = '']) => ({ livre: onde.split(',').map((x) => x.trim()).filter(Boolean), re: new RegExp(`(?<![\\p{L}\\p{N}])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu') }));
   const git = (...a) => { try { return execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
   const passado = git('rev-list', '--objects', '--all').split('\n').map((l) => l.match(/^([0-9a-f]{40}) (.+)$/)).filter((m) => m && m[2] !== 'LICENSE' && git('cat-file', '-t', m[1]).trim() === 'blob');
-  const alvos = [...arqs.map((n) => [n, n, readFileSync(n, 'utf8')]), ...passado.map(([, id, n]) => [`histórico ${id.slice(0, 7)} ${n}`, n, git('cat-file', 'blob', id)]), ['autoria e mensagens', '', git('log', '--all', '--format=%an %ae %cn %ce %B')]];
+  const alvos = [...arqs.map((n) => [n, n, readFileSync(n, 'utf8')]), ...passado.map(([, id, n]) => [`histórico ${id.slice(0, 7)} ${n}`, n, git('cat-file', 'blob', id)]), ['autoria e mensagens', 'mensagens', git('log', '--all', '--format=%an %ae %cn %ce %B')]];
   for (const [onde, nome, texto] of alvos) termos.forEach(({ re, livre }, i) => { if (re.test(`${nome}\n${texto}`) && !livre.includes(nome)) erros.push(`${onde}: tem o ${i + 1}º termo da lista`); });
   console.log(`nomes: ${termos.length} termos em ${arqs.length} arquivos e no histórico`);
 }

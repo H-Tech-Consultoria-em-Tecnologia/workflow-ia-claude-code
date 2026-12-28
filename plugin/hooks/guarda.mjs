@@ -11,6 +11,7 @@ import { conectorSensivel, tocaProducao } from '../scripts/producao.mjs';
 import { dePowerShell, palavras } from '../scripts/powershell.mjs';
 import { acharSegredos, arquivoDeSegredo } from '../scripts/segredos.mjs';
 import { drift } from '../scripts/skills.mjs';
+import { ligado } from '../scripts/sozinho.mjs';
 import { acharRaiz, participa, registrar } from '../scripts/trilha.mjs';
 
 /** Tira do comando o texto entregue por <<. Devolve o que sobra, o que foi gravado e o que ainda roda. */
@@ -278,15 +279,19 @@ export function julgarPedido(e, raiz) {
 function principal() {
   const e = JSON.parse(readFileSync(0, 'utf8'));
   const t = e.tool_input || {}, raiz = acharRaiz(e.cwd || process.cwd());
+  const sozinho = participa(raiz) ? ligado(raiz) : null;
   let r = julgarPedido(e, raiz);
+  if (!r && sozinho && /^(AskUserQuestion|ExitPlanMode)$/.test(e.tool_name)) r = perguntar('Não há ninguém na tela para responder.');
   if (!r) return;
   const nota = { sessao: e.session_id, agente: e.agent_type, pedido: e.tool_use_id, ferramenta: e.tool_name, alvo: t.command || t.file_path || t.skill || JSON.stringify(t), motivo: r.motivo };
   if (r.decisao === 'portao') {
     const p = passar(raiz, marca(e.tool_name, t.command ?? t, e.cwd));
     if (p.liberada) { registrar(raiz, { tipo: 'liberada-usada', codigo: p.codigo, pessoa: p.pessoa, ...nota }); return; }
-    r = barrar(`${r.motivo} ${FRASE(p.codigo)}`);
+    r = barrar(sozinho ? r.motivo : `${r.motivo} ${FRASE(p.codigo)}`);
     nota.codigo = p.codigo;
   }
+  // Pergunta sem ninguém para responder prende o trabalho até de manhã: vira recusa anotada.
+  if (sozinho) r = barrar(`${r.motivo} A pessoa saiu da tela, e isto espera por ela. O pedido já está no relatório: não tente outro caminho e siga em outra parte. Se a pessoa voltou e está falando com você, rode "sozinho.mjs fim".`);
   if (participa(raiz)) registrar(raiz, { tipo: r.decisao === 'deny' ? 'barrada' : 'pergunta', ...nota });
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: r.decisao, permissionDecisionReason: `Workflow IA: ${r.motivo}` } }));
 }
