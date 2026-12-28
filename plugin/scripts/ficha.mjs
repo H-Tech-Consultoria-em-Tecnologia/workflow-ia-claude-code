@@ -12,11 +12,11 @@
 //   ficha.mjs erro <assunto> <o que a IA fez>         anota o erro; repetido, pede regra ou teste
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { quebrar } from './quebrar.mjs';
+import { AlvoInvalido, quebrar } from './quebrar.mjs';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync, realpathSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { semFimDeLinha } from './segredos.mjs';
+import { arquivoDeSegredo, esconderSegredos, semFimDeLinha } from './segredos.mjs';
 import { acharRaiz, criarPastaDoProjeto, garantirTrabalho, pastaDeEstado, pastaDeTrabalho, registrar } from './trilha.mjs';
 
 export const PASSOS = ['trilha', 'campo', 'lembrar', 'especificar', 'delegar', 'seguranca', 'provar', 'assinar', 'ensinar'];
@@ -104,7 +104,7 @@ const dataValida = (s) => {
 };
 
 /** Impressão do código: muda quando qualquer arquivo fora de frentes/ e .workflow-ia/ muda. */
-export function impressao(raiz) {
+export function impressao(raiz, arquivos) {
   const git = (...a) => execFileSync('git', ['-C', raiz, ...a], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
   let lista;
   try { lista = git('ls-files', '-co', '--exclude-standard', '-z'); } catch { return null; }
@@ -114,7 +114,9 @@ export function impressao(raiz) {
     if (!existsSync(p) || !lstatSync(p).isFile()) continue;
     const b = semFimDeLinha(readFileSync(p));
     // O que docs.mjs gera sozinho não vence a prova nem o aceite.
-    h.update(nome).update('\0').update(nome.endsWith('.md') && b.includes('<!-- vivo:') ? b.toString('utf8').replace(/(<!-- vivo:[a-z]+ -->)[\s\S]*?(<!-- \/vivo -->)/g, '$1$2') : b).update('\0');
+    const conteudo = nome.endsWith('.md') && b.includes('<!-- vivo:') ? b.toString('utf8').replace(/(<!-- vivo:[a-z]+ -->)[\s\S]*?(<!-- \/vivo -->)/g, '$1$2') : b;
+    h.update(nome).update('\0').update(conteudo).update('\0');
+    arquivos?.set(nome, createHash('sha256').update(conteudo).digest('hex'));
   }
   return h.digest('hex').slice(0, 12);
 }
@@ -305,22 +307,38 @@ function principal([cmd, nome, ...resto]) {
     if (!c) return sair('A revisão precisa de um repositório git.', 2);
     return carimbar('Revisão', `${parecer} em ${agora()} · código ${c} · ${resumo.join(' ').replace(/\s+/g, ' ')}`) && sair('Parecer carimbado na ficha.', 0);
   }
+  const arquivos = new Map(), antes = impressao(raiz, arquivos);
+  const mudanca = (durante) => {
+    const depois = new Map(), codigo = impressao(raiz, depois);
+    if (!codigo) return 'Não consegui conferir o código após a execução. Rode de novo.';
+    if (antes === codigo) return '';
+    const nomes = [...new Set([...arquivos.keys(), ...depois.keys()])].filter((n) => arquivos.get(n) !== depois.get(n));
+    const exemplos = nomes.slice(0, 3).map((n) => arquivoDeSegredo(n) ? '[arquivo privado]' : esconderSegredos(JSON.stringify(n)));
+    return `O código mudou durante ${durante}. Confira ${exemplos.join(', ')}${nomes.length > 3 ? ' e outros arquivos' : ''} e rode de novo.`;
+  };
+  if (!antes) return sair('A prova precisa de um repositório git.', 2);
+  const inconclusiva = (campo, motivo) => carimbar(campo, `inconclusiva em ${agora()}`) && sair(motivo, 2);
   if (cmd === 'quebrar') {
     const i = resto.indexOf('--'), alvo = resto[0], teste = resto.slice(i + 1);
     if (i !== 1 || !teste.length) return sair('Uso: ficha.mjs quebrar <nome> <arquivo> -- <comando de teste>', 2);
     let r;
-    try { r = quebrar(raiz, alvo, teste); } catch (erro) { return sair(erro.message, 2); }
+    try { r = quebrar(raiz, alvo, teste); } catch (erro) {
+      if (erro instanceof AlvoInvalido) return sair(erro.message, 2);
+      return inconclusiva('Quebra', erro.message);
+    }
+    const aviso = mudanca('a quebra');
+    if (aviso) return inconclusiva('Quebra', aviso);
     r.passaram.forEach((x) => console.log(`- o teste não percebeu: ${x}`));
-    return carimbar('Quebra', `${r.total - r.passaram.length} de ${r.total} percebidas em ${agora()} · código ${impressao(raiz)} · ${alvo}`)
+    return carimbar('Quebra', `${r.total - r.passaram.length} de ${r.total} percebidas em ${agora()} · código ${antes} · ${alvo}`)
       && sair(`${r.total - r.passaram.length} de ${r.total} quebras percebidas. O arquivo voltou ao que era.`, r.total && !r.passaram.length ? 0 : 1);
   }
   const comando = resto[0] === '--' ? resto.slice(1) : resto;
   if (!comando.length) return sair('Diga o comando: ficha.mjs rodar <nome> -- npm test', 2);
-  const antes = impressao(raiz);
-  if (!antes) return sair('A prova precisa de um repositório git.', 2);
   const r = spawnSync(comando[0], comando.slice(1), { stdio: 'inherit', cwd: raiz });
+  const aviso = mudanca('o teste');
+  if (aviso) return inconclusiva('Testes', aviso);
   const ok = r.status === 0;
-  const carimbo = `${ok ? 'passou' : 'falhou'} em ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · código ${impressao(raiz)} · \`${comando.join(' ')}\``;
+  const carimbo = `${ok ? 'passou' : 'falhou'} em ${agora()} · código ${antes} · \`${comando.join(' ')}\``;
   if (!carimbar('Testes', carimbo)) return;
   sair(ok ? 'Prova carimbada na ficha.' : 'O teste falhou; a falha foi carimbada na ficha.', ok ? 0 : 1);
 }

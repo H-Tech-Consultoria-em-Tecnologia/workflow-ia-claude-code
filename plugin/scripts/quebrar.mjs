@@ -15,15 +15,24 @@ export function escolherQuebras(texto, maximo = 6) {
   return Array.from({ length: maximo }, (_, k) => todas[Math.floor((k * todas.length) / maximo)]); // espalha pelo arquivo
 }
 
+// Um erro no nome acontece antes da execução e não invalida a prova anterior.
+export class AlvoInvalido extends Error {}
+
 export function quebrar(raiz, alvo, comando, prazo = 120000) {
   const p = resolve(raiz, alvo || '');
-  if (!p.startsWith(resolve(raiz) + sep) || !existsSync(p) || !statSync(p).isFile()) throw new Error(`Não achei o arquivo ${alvo} dentro do projeto.`);
-  if (!realpathSync(p).startsWith(realpathSync(raiz) + sep)) throw new Error('O arquivo aponta para fora do projeto.');
+  if (!p.startsWith(resolve(raiz) + sep) || !existsSync(p) || !statSync(p).isFile()) throw new AlvoInvalido(`Não achei o arquivo ${alvo} dentro do projeto.`);
+  if (!realpathSync(p).startsWith(realpathSync(raiz) + sep)) throw new AlvoInvalido('O arquivo aponta para fora do projeto.');
   const copia = `${p}.antes-da-quebra`;
   if (existsSync(copia)) throw new Error(`Uma quebra anterior foi interrompida. O original está em ${alvo}.antes-da-quebra; devolva-o antes de seguir.`);
-  const rodar = () => spawnSync(comando[0], comando.slice(1), { cwd: raiz, stdio: 'ignore', timeout: prazo });
-  const primeiro = rodar();
-  if (primeiro.status !== 0) throw new Error('O teste já falha sem quebra. Conserte antes.');
+  const rodar = (onde) => {
+    const { status, error, signal } = spawnSync(comando[0], comando.slice(1), { cwd: raiz, stdio: 'ignore', timeout: prazo });
+    if (error?.code === 'ETIMEDOUT') throw new Error(`${onde}: o teste passou do prazo de ${prazo} ms.`);
+    if (error) throw new Error(`${onde}: não consegui executar o teste (${error.code}).`);
+    if (signal) throw new Error(`${onde}: o teste foi interrompido por ${signal}.`);
+    if (!Number.isInteger(status) || status < 0 || status > 125) throw new Error(`${onde}: o teste terminou com código ${status}. Não dá para confirmar a falha do teste.`);
+    return status;
+  };
+  if (rodar(alvo) !== 0) throw new Error('O teste já falha sem quebra. Conserte antes.');
   const original = readFileSync(p);
   const linhas = original.toString('utf8').split('\n');
   const quebras = escolherQuebras(original.toString('utf8'));
@@ -32,7 +41,8 @@ export function quebrar(raiz, alvo, comando, prazo = 120000) {
   try {
     for (const q of quebras) {
       writeFileSync(p, linhas.map((l, i) => (i === q.linha ? q.nova : l)).join('\n'));
-      if (rodar().status === 0) passaram.push(`${alvo}:${q.linha + 1} ${q.antes.trim()} → ${q.nova.trim()}`);
+      const onde = `${alvo}:${q.linha + 1}`;
+      if (rodar(onde) === 0) passaram.push(`${onde} ${q.antes.trim()} → ${q.nova.trim()}`);
     }
   } finally { writeFileSync(p, original); rmSync(copia); }
   return { total: quebras.length, passaram };
