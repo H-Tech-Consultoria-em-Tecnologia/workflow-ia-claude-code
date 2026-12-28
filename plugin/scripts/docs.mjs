@@ -45,7 +45,35 @@ export function impressaoDosVigiados(r, lista) {
   }
   return { marca: h.digest('hex').slice(0, 12), faltam };
 }
-const refazer = (r, t) => t.replace(VIVO, (tudo, ini, nome, _velho, fim) => (Object.hasOwn(BLOCOS, nome) ? `${ini}${BLOCOS[nome](r)}\n${fim}` : tudo));
+// Esconde exemplos sem deslocar as marcas reais. Assim a escrita preserva o texto original.
+function semExemplos(t) {
+  let cerca = '', nivel = 0;
+  const ocultar = (s) => ' '.repeat(s.length);
+  return t.replace(/[^\r\n]+/g, (linha) => {
+    const margem = linha.match(/^[ \t>]*/)[0], citacoes = margem.split('>').length - 1;
+    const marca = linha.slice(margem.length).match(/^(`{3,}|~{3,})(.*)$/);
+    if (citacoes < nivel) cerca = ''; // a citação terminou antes de fechar a cerca
+    if (cerca) {
+      if (citacoes === nivel && marca && marca[1].startsWith(cerca) && !marca[2].trim()) cerca = '';
+      return ocultar(linha);
+    }
+    if (marca && !(marca[1][0] === '`' && marca[2].includes('`'))) {
+      cerca = marca[1]; nivel = citacoes;
+      return ocultar(linha);
+    }
+    return linha.replace(/(`+).*?\1/g, ocultar);
+  });
+}
+function refazer(r, t, visivel = semExemplos(t)) {
+  let texto = '', pos = 0;
+  for (const m of visivel.matchAll(VIVO)) {
+    const [, ini, nome, , fim] = m;
+    if (!Object.hasOwn(BLOCOS, nome)) continue;
+    texto += t.slice(pos, m.index) + ini + BLOCOS[nome](r) + '\n' + fim;
+    pos = m.index + m[0].length;
+  }
+  return texto + t.slice(pos);
+}
 export function gerar(raiz) {
   const r = abrir(raiz), mudou = [];
   for (const n of paginas(r)) { const t = r.ler(n); if (!t.includes('<!-- vivo:')) continue; const nl = t.includes('\r\n'), a = t.replace(/\r\n/g, '\n'), b = refazer(r, a); if (a !== b) { writeFileSync(join(raiz, n), nl ? b.replace(/\n/g, '\r\n') : b); mudou.push(n); } }
@@ -53,7 +81,7 @@ export function gerar(raiz) {
 }
 export function vencidas(raiz, r = abrir(raiz)) {
   return paginas(r).flatMap((n) => {
-    const t = r.ler(n), v = t.match(VIGIA); if (!v) return [];
+    const t = semExemplos(r.ler(n)), v = t.match(VIGIA); if (!v) return [];
     const { marca, faltam } = impressaoDosVigiados(r, v[1]), c = t.match(CARIMBO);
     return [...faltam.map((x) => `${n} vigia ${x}, que não existe`), ...(!c ? [`${n} nunca foi conferida contra o código`] : c[1] !== marca ? [`${n} pode estar velha: ${v[1]} mudou depois de ${c[2]}`] : [])];
   });
@@ -61,20 +89,31 @@ export function vencidas(raiz, r = abrir(raiz)) {
 export function conferir(raiz) {
   const r = abrir(raiz), a = vencidas(raiz, r);
   for (const n of paginas(r)) {
-    const t = r.ler(n).replace(/\r\n/g, '\n');
-    for (const m of t.matchAll(VIVO)) if (!Object.hasOwn(BLOCOS, m[2])) a.push(`${n} pede o bloco "${m[2]}", que não existe`);
-    if (refazer(r, t) !== t) a.push(`${n} tem bloco velho; rode docs.mjs gerar`);
-    for (const m of t.replace(/```[\s\S]*?```|`[^`\n]*`/g, '').matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) if (!/^[a-z][a-z+.-]*:/i.test(m[1]) && !existsSync(resolve(raiz, dirname(n), decodeURI(m[1])))) a.push(`${n} aponta para ${m[1]}, que não existe`);
+    const t = r.ler(n).replace(/\r\n/g, '\n'), visivel = semExemplos(t);
+    for (const m of visivel.matchAll(VIVO)) if (!Object.hasOwn(BLOCOS, m[2])) a.push(`${n} pede o bloco "${m[2]}", que não existe`);
+    if (refazer(r, t, visivel) !== t) a.push(`${n} tem bloco velho; rode docs.mjs gerar`);
+    for (const m of visivel.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+      const alvo = m[1];
+      if (/^[a-z][a-z+.-]*:/i.test(alvo) || /^[\\/]{2}/.test(alvo)) continue;
+      // A âncora já saiu. Um % literal pode conviver com espaços e acentos codificados.
+      let caminho;
+      try { caminho = decodeURIComponent(alvo.replace(/%(?![\da-f]{2})/gi, '%25')); }
+      catch { a.push(`${n} aponta para ${alvo}, com codificação inválida`); continue; }
+      if (/%(?:2f|5c|00)/i.test(alvo)) { a.push(`${n} aponta para ${alvo}, com caractere inválido no caminho`); continue; }
+      if (!existsSync(resolve(raiz, dirname(n), caminho))) a.push(`${n} aponta para ${alvo}, que não existe`);
+    }
   }
   return a;
 }
 export function carimbar(raiz, pagina, pessoa) {
   const p = resolve(raiz, pagina || ''), n = relative(raiz, p).split('\\').join('/'); if (n.startsWith('..') || !existsSync(p) || !n.endsWith('.md')) throw new Error(`não achei a página ${pagina}`);
   if (!pessoa || /[<>]/.test(pessoa)) throw new Error('diga quem releu a página');
-  const t = readFileSync(p, 'utf8'), v = t.match(VIGIA); if (!v) throw new Error(`${n} não diz o que vigia`);
+  const t = readFileSync(p, 'utf8'), visivel = semExemplos(t), v = visivel.match(VIGIA); if (!v) throw new Error(`${n} não diz o que vigia`);
   const { marca, faltam } = impressaoDosVigiados(abrir(raiz), v[1]); if (faltam.length) throw new Error(`não existe: ${faltam.join(', ')}`);
   const c = `<!-- conferido: ${marca} em ${new Date().toISOString().slice(0, 10)} por ${pessoa} -->`;
-  writeFileSync(p, CARIMBO.test(t) ? t.replace(CARIMBO, () => c) : t.replace(VIGIA, (x) => `${x}\n${c}`)); return n;
+  const anterior = visivel.match(CARIMBO), pos = anterior?.index ?? v.index + v[0].length;
+  const quebra = anterior ? '' : t.includes('\r\n') ? '\r\n' : '\n';
+  writeFileSync(p, t.slice(0, pos) + quebra + c + t.slice(pos + (anterior?.[0].length ?? 0))); return n;
 }
 function principal([acao, a, ...b]) {
   const raiz = acharRaiz(process.cwd());

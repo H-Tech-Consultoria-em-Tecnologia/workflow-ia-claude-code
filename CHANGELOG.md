@@ -1,5 +1,11 @@
 # Mudanças
 
+## Ainda sem versão
+
+- A conferência da resposta agora lê caminhos com espaços, acentos e barras do Windows. Ela avisa se o intervalo de linhas não existe e segue mesmo quando alguém moveu o arquivo.
+- Um sinal de porcentagem no nome de um arquivo não interrompe mais a busca por links quebrados.
+- Os exemplos de código no manual ficam de fora quando o script confere, atualiza ou carimba uma página, inclusive em listas e citações.
+
 ## 2.6.0
 
 - **Trabalhar sem você na tela:** `/workflow-ia:sozinho` fecha o escopo com você e confere se dá para começar. Depois, entrega a frase do `/goal` que mantém a IA trabalhando.
