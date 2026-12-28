@@ -15,10 +15,13 @@ export function escolherQuebras(texto, maximo = 6) {
   return Array.from({ length: maximo }, (_, k) => todas[Math.floor((k * todas.length) / maximo)]); // espalha pelo arquivo
 }
 
+// Um erro no nome acontece antes da execução e não invalida a prova anterior.
+export class AlvoInvalido extends Error {}
+
 export function quebrar(raiz, alvo, comando, prazo = 120000) {
   const p = resolve(raiz, alvo || '');
-  if (!p.startsWith(resolve(raiz) + sep) || !existsSync(p) || !statSync(p).isFile()) throw new Error(`Não achei o arquivo ${alvo} dentro do projeto.`);
-  if (!realpathSync(p).startsWith(realpathSync(raiz) + sep)) throw new Error('O arquivo aponta para fora do projeto.');
+  if (!p.startsWith(resolve(raiz) + sep) || !existsSync(p) || !statSync(p).isFile()) throw new AlvoInvalido(`Não achei o arquivo ${alvo} dentro do projeto.`);
+  if (!realpathSync(p).startsWith(realpathSync(raiz) + sep)) throw new AlvoInvalido('O arquivo aponta para fora do projeto.');
   const copia = `${p}.antes-da-quebra`;
   if (existsSync(copia)) throw new Error(`Uma quebra anterior foi interrompida. O original está em ${alvo}.antes-da-quebra; devolva-o antes de seguir.`);
   const rodar = (onde) => {
@@ -26,7 +29,7 @@ export function quebrar(raiz, alvo, comando, prazo = 120000) {
     if (error?.code === 'ETIMEDOUT') throw new Error(`${onde}: o teste passou do prazo de ${prazo} ms.`);
     if (error) throw new Error(`${onde}: não consegui executar o teste (${error.code}).`);
     if (signal) throw new Error(`${onde}: o teste foi interrompido por ${signal}.`);
-    if (status !== 0 && status !== 1) throw new Error(`${onde}: o teste terminou com código ${status}. Use 0 para sucesso e 1 para falha do teste.`);
+    if (!Number.isInteger(status) || status < 0 || status > 125) throw new Error(`${onde}: o teste terminou com código ${status}. Não dá para confirmar a falha do teste.`);
     return status;
   };
   if (rodar(alvo) !== 0) throw new Error('O teste já falha sem quebra. Conserte antes.');
