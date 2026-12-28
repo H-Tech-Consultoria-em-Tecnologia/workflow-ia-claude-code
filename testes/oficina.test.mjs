@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync, symlinkSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -66,6 +66,47 @@ test('avaliar: placar, aviso de avaliação fraca e comparação', () => {
   for (const ruim of ['x', '{"caso":"a"}', l('a', true, { grupo: 'x' }), l('a', true, { espera: 'x' }), '', [l('a', true, { rodada: 1 }), l('a', true, { rodada: 1 })].join('\n')]) assert.throws(() => lerRodadas(ruim), Error, ruim);
   assert.equal(spawnSync('node', [S('scripts/avaliar.mjs'), 'placar', 'nao-existe']).status, 2);
 });
+test('docs: uma porcentagem no nome não esconde o próximo link quebrado', () => {
+  const d = repo({ 'docs/guia.md': '[taxa](100%.md) [outra](ausente.md)', 'docs/100%.md': '' });
+  const r = spawnSync(process.execPath, [S('scripts/docs.mjs'), 'conferir'], { cwd: d, encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stdout, /ausente\.md/);
+  assert.doesNotMatch(r.stdout, /100%/);
+});
+test('docs: distingue o sinal de número no arquivo da âncora e avisa se a codificação falhar', () => {
+  const d = repo({ 'docs/guia.md': '[leia](Guia%20de%20a%C3%A7%C3%A3o%23A.md#inicio) [erro](%FF.md) [outra](fim.md)', 'docs/Guia de ação#A.md': '' });
+  const avisos = conferir(d);
+  assert.equal(avisos.length, 2);
+  assert.match(avisos[0], /%FF.md/);
+  assert.match(avisos[1], /fim.md/);
+});
+test('docs: exemplos de marcas não vigiam arquivos nem recebem carimbo', () => {
+  const d = repo({ 'docs/guia.md': 'Exemplo: `<!-- vigia: src/conta, api/rotas.ts -->`.' });
+  assert.deepEqual(conferir(d), []);
+  assert.throws(() => carimbar(d, 'docs/guia.md', 'Ana'), /não diz o que vigia/);
+});
+test('docs: a cerca pode terminar com mais sinais ou seguir até o fim da página', () => {
+  const pagina = '~~~md\n<!-- vigia: falso.js -->\n~~~~\n[real](falta.md)\n```md\n<!-- vivo:versao -->\nexemplo\n<!-- /vivo -->';
+  const d = repo({ 'README.md': pagina });
+  assert.deepEqual(conferir(d), ['README.md aponta para falta.md, que não existe']);
+  assert.deepEqual(gerar(d), []);
+  assert.equal(readFileSync(join(d, 'README.md'), 'utf8'), pagina);
+});
+test('docs: gerar e carimbar preservam o exemplo e atualizam só as marcas reais', () => {
+  const exemplo = ['```md', '<!-- vigia: falso.js -->', '<!-- conferido: 123456789abc em 2026-01-01 por Ana -->',
+    '<!-- vivo:versao -->', 'exemplo', '<!-- /vivo -->', '```', '~~~md', '<!-- vivo:inexistente -->', '[link](ignorar.md)', '~~~', ''].join('\r\n');
+  const d = repo({ 'a.js': '1', 'CHANGELOG.md': '## 1.2.3', 'docs/guia.md': exemplo + '<!-- vigia: a.js -->\r\n<!-- vivo:versao -->\r\n<!-- /vivo -->\r\n' });
+  assert.deepEqual(gerar(d), ['docs/guia.md']);
+  carimbar(d, 'docs/guia.md', 'Bia');
+  carimbar(d, 'docs/guia.md', 'Caio');
+  const t = readFileSync(join(d, 'docs/guia.md'), 'utf8');
+  assert.ok(t.startsWith(exemplo));
+  assert.match(t.slice(exemplo.length), /por Caio -->\r\n<!-- vivo:versao -->\r\nVersão 1\.2\.3\./);
+  assert.doesNotMatch(t, /por Bia/);
+  assert.deepEqual(conferir(d), []);
+  por(d, { 'a.js': '2' });
+  assert.match(vencidas(d).join(), /a.js mudou/);
+});
 test('docs: bloco se refaz, página vigia o código e o gerado não vence a prova', () => {
   const d = repo({ 'package.json': '{"scripts":{"test":"node --test"}}', 'src/a.js': '1', 'docs/x.md': '<!-- vigia: src -->\n[a](../src/a.js) `[b](nada.md)`\n<!-- vivo:comandos -->\n<!-- /vivo -->\n', '.workflow-ia.json': '{"docs":"vivas"}' });
   assert.match(conferir(d).join(), /bloco velho/); const antes = impressao(d);
@@ -117,8 +158,10 @@ test('pasta do projeto: leva o que já existia, aceita outra pasta e recusa luga
   assert.equal(f('projeto', '../time').status, 0); for (const n of ['frentes/velha.md', 'frentes/nova.md', 'memoria/INDICE.md']) assert.ok(existsSync(join(pai, 'time', n)) && !existsSync(join(d, n)), n);
   por(d, { '.workflow-ia.local.json': '{"pastaDoProjeto":"../sumiu"}' }); const r = f('nova', 'z'); assert.equal(r.status, 2); assert.match(r.stderr, /não achei a pasta/); assert.ok(!existsSync(join(d, 'frentes')));
 });
-test('scripts: funcionam quando a pasta do plugin está atrás de um atalho', { skip: process.platform === 'win32' && 'atalho pede permissão no Windows' }, () => {
-  const d = mkdtempSync(join(tmpdir(), 'wia-atalho-')), a = join(d, 'plugin'); symlinkSync(S('.'), a);
+test('scripts: funcionam quando a pasta do plugin está atrás de um atalho', (t) => {
+  const d = mkdtempSync(join(tmpdir(), 'wia-atalho-')), a = join(d, 'plugin com espaço');
+  symlinkSync(S('.'), a, process.platform === 'win32' ? 'junction' : 'dir');
+  t.after(() => unlinkSync(a));
   for (const n of readdirSync(S('scripts')).filter((n) => /process\.argv\[1\]/.test(readFileSync(S(`scripts/${n}`), 'utf8')))) {
     const r = spawnSync('node', [join(a, 'scripts', n)], { cwd: d, encoding: 'utf8', input: '{}' }); assert.ok((r.stdout + r.stderr).trim(), `${n} ficou calado`);
   }
