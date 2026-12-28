@@ -101,6 +101,8 @@ Um [estudo de 2026](https://arxiv.org/abs/2611.25760) leu 435 relatos de agentes
 | `src/conta.js:42` ou `src/tela inicial/ação.ts:2-8` | O arquivo existe e contém a linha ou o intervalo inteiro, contado a partir de 1 |
 | "Está no commit abc1234" | O commit existe |
 
+A conferência tenta primeiro o nome inteiro. Em `code -g src/conta.js:42`, se o nome inteiro não existir, ela procura o arquivo no fim do comando. Caminhos absolutos também valem. O script conta linhas no repositório e na pasta do projeto configurada. Em outros locais, confere só a existência do arquivo.
+
 Se não bate, a IA recebe a resposta de volta uma vez, para corrigir na sua frente. O caso entra na trilha.
 
 ## Texto que a pessoa entende

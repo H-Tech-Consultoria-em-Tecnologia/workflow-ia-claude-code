@@ -47,16 +47,18 @@ export function impressaoDosVigiados(r, lista) {
 }
 // Esconde exemplos sem deslocar as marcas reais. Assim a escrita preserva o texto original.
 function semExemplos(t) {
-  let cerca = '';
+  let cerca = '', nivel = 0;
   const ocultar = (s) => ' '.repeat(s.length);
   return t.replace(/[^\r\n]+/g, (linha) => {
-    const marca = linha.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    const margem = linha.match(/^[ \t>]*/)[0], citacoes = margem.split('>').length - 1;
+    const marca = linha.slice(margem.length).match(/^(`{3,}|~{3,})(.*)$/);
+    if (citacoes < nivel) cerca = ''; // a citação terminou antes de fechar a cerca
     if (cerca) {
-      if (marca && marca[1].startsWith(cerca) && !marca[2].trim()) cerca = '';
+      if (citacoes === nivel && marca && marca[1].startsWith(cerca) && !marca[2].trim()) cerca = '';
       return ocultar(linha);
     }
     if (marca && !(marca[1][0] === '`' && marca[2].includes('`'))) {
-      cerca = marca[1];
+      cerca = marca[1]; nivel = citacoes;
       return ocultar(linha);
     }
     return linha.replace(/(`+).*?\1/g, ocultar);

@@ -4,7 +4,7 @@
 
 - A conferência da resposta agora lê caminhos com espaços, acentos e barras do Windows. Ela avisa se o intervalo de linhas não existe e segue mesmo quando alguém moveu o arquivo.
 - Um sinal de porcentagem no nome de um arquivo não interrompe mais a busca por links quebrados.
-- Os exemplos de código no manual ficam de fora quando o script confere, atualiza ou carimba uma página.
+- Os exemplos de código no manual ficam de fora quando o script confere, atualiza ou carimba uma página, inclusive em listas e citações.
 
 ## 2.6.0
 

@@ -85,6 +85,17 @@ test('docs: exemplos de marcas não vigiam arquivos nem recebem carimbo', () => 
   assert.deepEqual(conferir(d), []);
   assert.throws(() => carimbar(d, 'docs/guia.md', 'Ana'), /não diz o que vigia/);
 });
+test('docs: ignora cercas em listas e citações sem esconder o link seguinte', () => {
+  for (const margem of ['    ', '\t', '> ', '> > ', '  > \t']) {
+    const exemplo = ['```md', '[exemplo](nada.md)', '<!-- vigia: falso.js -->', '```'].map((l) => margem + l).join('\n');
+    const d = repo({ 'docs/x.md': '- Passo:\n\n' + exemplo + '\n\n[real](depois.md)\n' });
+    assert.deepEqual(conferir(d), ['docs/x.md aponta para depois.md, que não existe'], JSON.stringify(margem));
+  }
+});
+test('docs: uma cerca citada não fecha o exemplo ao redor nem esconde a página depois da citação', () => {
+  const pagina = ['```md', '> ```', '[exemplo](ignorar.md)', '```', '[real](um.md)', '> ~~~', '> [exemplo](ignorar.md)', '', '[real](dois.md)'].join('\n');
+  assert.deepEqual(conferir(repo({ 'x.md': pagina })), ['x.md aponta para um.md, que não existe', 'x.md aponta para dois.md, que não existe']);
+});
 test('docs: a cerca pode terminar com mais sinais ou seguir até o fim da página', () => {
   const pagina = '~~~md\n<!-- vigia: falso.js -->\n~~~~\n[real](falta.md)\n```md\n<!-- vivo:versao -->\nexemplo\n<!-- /vivo -->';
   const d = repo({ 'README.md': pagina });
