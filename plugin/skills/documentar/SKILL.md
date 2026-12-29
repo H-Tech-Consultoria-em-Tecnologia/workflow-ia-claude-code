@@ -10,7 +10,7 @@ user-invocable: false
 
 ## O que se atualiza sozinho
 
-Ponha a marca na página, e o script preenche entre as duas linhas:
+Ponha as marcas fora dos exemplos de código. O script preenche o espaço entre as duas linhas:
 
 `<!-- vivo:comandos -->` e `<!-- /vivo -->`
 

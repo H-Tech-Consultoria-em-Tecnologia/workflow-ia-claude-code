@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { conferirFatos } from '../plugin/scripts/fatos.mjs';
@@ -28,6 +28,50 @@ test('código: acha bloco repetido e conferência desligada, sem acusar código 
   const bloco = Array.from({ length: 9 }, (_, i) => `const valor${i} = calcular(${i});`).join('\n'), c = (a) => AREAS.codigo(abrir(repo(a)));
   assert.match(c({ 'a.js': bloco, 'b.js': `inicio();\n${bloco}` })[0], /b\.js:2 repete 9 linhas de a\.js:1/); assert.deepEqual(c({ 'a.js': bloco }), []);
   assert.match(c({ 'a.ts': '// @ts-ignore\nx()' })[0], /desligada/); assert.match(c({ 'a.py': 'try:\n  x()\nexcept Exception:\n  pass' })[0], /engolido/); assert.deepEqual(c({ 'a.test.js': '// @ts-ignore' }), []);
+});
+test('fatos: confere as duas pontas do intervalo e conta as linhas do arquivo vazio', () => {
+  const r = repo({ 'src/a.js': 'um\r\ndois\r\n', 'vazio.js': '' });
+  assert.deepEqual(conferirFatos('`src/a.js:1-2` e `a.js:2-2`', r), []);
+  assert.match(conferirFatos('`a.js:1-3`', r).join(), /tem 2 linhas.*3/);
+  for (const ref of ['a.js:0', 'a.js:0-1', 'a.js:2-1', 'vazio.js:1']) assert.ok(conferirFatos('`' + ref + '`', r).length, ref);
+});
+test('fatos: encontra caminhos com acento, espaço e barra do Windows', () => {
+  const r = repo({ 'src/tela inicial/ação.ts': 'uma linha' });
+  for (const nome of ['ação.ts', 'src/tela inicial/ação.ts', 'src\\tela inicial\\ação.ts']) {
+    assert.deepEqual(conferirFatos('`' + nome + ':1`', r), []);
+    assert.match(conferirFatos('`' + nome + ':2`', r).join(), /tem 1 linha/);
+  }
+});
+test('fatos: separa o comando da referência e dá preferência ao nome inteiro', () => {
+  const r = repo({ 'src/a.js': 'um\ndois\n', 'minha tela.js': 'um\n', 'tela.js': 'um\ndois\n' });
+  for (const cmd of ['npx playwright test', 'code -g']) {
+    assert.deepEqual(conferirFatos('`' + cmd + ' src/a.js:2`', r), []);
+    assert.match(conferirFatos('`' + cmd + ' src/a.js:1-3`', r).join(), /tem 2 linhas/);
+  }
+  assert.match(conferirFatos('`minha tela.js:2`', r).join(), /minha tela\.js tem 1 linha/);
+  assert.match(conferirFatos('`code -g minha tela.js:2`', r).join(), /minha tela\.js tem 1 linha/);
+});
+test('fatos: aceita a pasta ao lado e confere as linhas da pasta do projeto', () => {
+  const lado = repo({ 'nova.md': 'um\n' }), vizinha = '../' + basename(lado), r = repo({ 'a.js': '1' });
+  assert.deepEqual(conferirFatos('`' + vizinha + '/nova.md:1`', r), []);
+  writeFileSync(join(r, '.workflow-ia.local.json'), JSON.stringify({ pastaDoProjeto: vizinha }));
+  assert.match(conferirFatos('`' + vizinha + '/nova.md:2`', r).join(), /tem 1 linha/);
+  assert.match(conferirFatos('`' + vizinha + '/faltou.md:1`', r).join(), /não existe/);
+});
+test('fatos: um caminho absoluto no projeto também precisa ter as linhas citadas', () => {
+  const r = repo({ 'src/tela inicial/ação.js': 'um\ndois\n' });
+  for (const p of [join(r, 'src/tela inicial/ação.js'), join(r, 'src/tela inicial/ação.js').replaceAll('\\', '/')]) {
+    assert.deepEqual(conferirFatos('`' + p + ':1-2`', r), []);
+    assert.match(conferirFatos('`' + p + ':90`', r).join(), /tem 2 linhas/);
+  }
+});
+test('fatos: arquivo movido depois de git add não interrompe a conferência', () => {
+  const r = repo({ 'antes.js': 'uma linha' });
+  execFileSync('git', ['-C', r, 'add', 'antes.js']);
+  renameSync(join(r, 'antes.js'), join(r, 'depois.js'));
+  const erros = conferirFatos('`antes.js:1` e `depois.js:9`', r);
+  assert.match(erros.join(), /antes.js não existe/);
+  assert.match(erros.join(), /depois.js tem 1 linha/);
 });
 test('fatos: arquivo, linha e commit inventados são acusados', () => {
   const r = repo({ 'src/a.js': '1\n2\n3' });
