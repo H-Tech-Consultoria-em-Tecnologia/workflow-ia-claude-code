@@ -13,6 +13,8 @@ Abra uma issue com o modelo "Algo deu errado". Diga o sistema, a versão do Node
 3. Rode `node --test testes/*.test.mjs exemplo/*.test.mjs`. Não há dependência para instalar.
 4. Conte na PR qual erro real a mudança resolve.
 
+Sinal novo na alfândega pede uma amostra inerte em `testes/alfandega.test.mjs`. Pede também a medição de alarme falso, com `node dev/medir-alfandega.mjs <repositórios>`. Nunca envie golpe de verdade, nem como exemplo.
+
 O texto precisa ser seu, em português simples. Skill copiada de outro projeto não entra, mesmo com licença livre.
 
 O gancho de commit em `.githooks` também roda uma conferência interna da H.Tech, com lista fora do repositório. Você não precisa ligar esse gancho.

@@ -1,3 +1,4 @@
+import './sem-sobra.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync, symlinkSync, unlinkSync } from 'node:fs';

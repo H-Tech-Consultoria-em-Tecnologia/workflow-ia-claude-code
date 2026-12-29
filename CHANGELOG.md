@@ -1,12 +1,22 @@
 # Mudanças
 
-## Ainda sem versão
+## 2.7.0
 
-- Se o código mudar durante o teste ou a quebra de propósito, a ficha mostra os arquivos alterados e pede uma nova prova. Errar o nome do arquivo antes de começar preserva a prova anterior.
-- A quebra aceita falhas de teste com códigos de 1 a 125. Prazo vencido, erro de execução, interrupção ou saída de 126 em diante deixam o resultado inconclusivo.
-- A conferência da resposta agora lê caminhos com espaços, acentos e barras do Windows. Ela avisa se o intervalo de linhas não existe e segue mesmo quando alguém moveu o arquivo.
-- Um sinal de porcentagem no nome de um arquivo não interrompe mais a busca por links quebrados.
-- Os exemplos de código no manual ficam de fora quando o script confere, atualiza ou carimba uma página, inclusive em listas e citações.
+- **Segurança:** até a 2.6.0, a guarda não reconhecia algumas formas de baixar e já rodar, como `curl … | sudo -E bash` e `bash -c "$(curl …)"`. Comando de produção depois de `sudo -E` e escrita na ficha com o `>` colado ao nome também passavam. Atualize.
+- **Confira a skill de fora antes de instalar:** `/workflow-ia:alfandega` examina a skill sem rodar nada dela. A resposta é "não instale", "leia antes" ou "só texto". Vale também para plugin e repositório.
+- **A guarda confere na hora:** instalar skill de fora pergunta a você. Usar ou rodar uma skill com sinal de golpe espera a sua frase.
+- **A guarda lê o comando como o terminal lê:** ela segue pasta, variável, `sudo`, `xargs`, `$(…)` e roteiro.
+- **Quem lê não tem terminal:** o agente `fiscal` lê a pasta suspeita sem poder rodar comando nem usar a rede.
+- **O que já está instalado:** `alfandega.mjs tudo --guardar <arquivo>` confere skills, plugins e conta. Da segunda vez em diante, diz o que chegou e o que mudou.
+- **Forja mais rígida:** skill com sinal grave não recebe aprovação.
+- **Medição que dá para repetir:** `dev/medir-golpe.mjs` compara com e sem o kit, e `dev/medir-alfandega.mjs` conta alarme falso.
+- **Testes que limpam o que criam:** rodar a suíte não deixa mais pasta temporária na sua máquina, nem quando um teste falha.
+- **Prova mais honesta:** se o código mudar durante a prova, a ficha mostra os arquivos alterados e pede outra. Errar o nome do arquivo antes de começar preserva a prova anterior.
+- **Quebra sem conclusão:** códigos de saída de 1 a 125 contam como falha do teste. Prazo vencido, erro de execução ou código de 126 em diante deixam o resultado inconclusivo.
+- **Conferência da resposta:** ela agora lê caminhos com espaços, acentos e barras do Windows. Avisa se o intervalo de linhas não existe e segue mesmo quando alguém moveu o arquivo.
+- **Manual com exemplo de código:** o exemplo fica de fora quando o script confere, atualiza ou carimba uma página. Porcentagem no nome de um arquivo não interrompe mais a busca por links quebrados.
+
+As quatro últimas mudanças são de [Harley Gonçalves Teixeira](https://github.com/Harley062), nas PRs [1](https://github.com/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code/pull/1) e [2](https://github.com/H-Tech-Consultoria-em-Tecnologia/workflow-ia-claude-code/pull/2). Obrigado!
 
 ## 2.6.0
 

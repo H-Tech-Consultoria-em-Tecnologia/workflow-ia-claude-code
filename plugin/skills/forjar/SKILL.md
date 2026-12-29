@@ -41,7 +41,7 @@ Sem erro real para contar, não crie. Vale um erro do histórico, com o commit. 
 
 ## Skill de fora
 
-Trate como código de desconhecido. Leia todos os arquivos, inclusive scripts, antes de copiar. Rode `conferir`, diga à pessoa o que ela acessa e escreva casos do mesmo jeito.
+Passe antes pela skill `alfandega`. Com o ok da pessoa, copie a versão que foi lida, escreva casos do mesmo jeito e rode `conferir`, que recusa skill com sinal grave.
 
 ## Quando mudar
 

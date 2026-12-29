@@ -49,6 +49,7 @@ Precisa do [Claude Code](https://code.claude.com/docs/pt/quickstart), do [git](h
 | A documentação envelhece calada | A página avisa quando o código que ela explica mudou |
 | O repositório vira depósito de spec da IA | A spec mora na pasta do projeto, e o código fica só com o produto |
 | O projeto nasce sem dono nem camada | Ele nasce com fronteira testada, dados com dono e tutorial |
+| Skill baixada da internet roda sem ninguém ler | A alfândega confere antes de instalar, e a guarda confere a cada uso |
 
 Num [estudo de 2026](https://arxiv.org/abs/2611.25760) com 435 relatos de agentes de código, 37% tinham ao menos uma afirmação falsa ou sem prova.
 
@@ -74,6 +75,7 @@ O caminho encolhe quando o risco é pequeno. Trocar um texto não pede o cuidado
 | Saber se a IA melhorou ou piorou | `/workflow-ia:avaliar` |
 | Montar o cérebro da organização | `/workflow-ia:cerebro` |
 | Criar skills para o seu projeto | `/workflow-ia:conhecer` |
+| Procurar sinal de golpe numa skill de fora | `/workflow-ia:alfandega` |
 | Ver como está o repositório | `/workflow-ia:raio-x` |
 | Escolher base técnica com fonte | `/workflow-ia:pesquisar` |
 | Tirar a cara de IA de um texto | `/workflow-ia:professor` |
@@ -95,6 +97,25 @@ As outras 23 skills entram sozinhas, quando o trabalho pede:
 - **De manhã:** um relatório diz o que terminou, o que espera você e o que ela decidiu.
 
 Ele usa o `/goal` e o modo automático do próprio Claude Code. [Veja como funciona](docs/guia.md#trabalhar-sem-você-na-tela).
+
+### Confira a skill de fora antes de instalar
+
+Em dezembro de 2026, a JFrog contou [cerca de 10 mil skills falsas](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) num diretório público. Elas copiavam skills conhecidas e mandavam a IA rodar um programa que baixava um ladrão de senhas. A mais popular mostrava 216 mil instalações, número que a JFrog considera artificial.
+
+`/workflow-ia:alfandega` examina a skill antes de instalar, sem rodar nada dela:
+
+- **O que a skill manda:** rodar programa ao instalar, esconder algo de você, pular conferência.
+- **O que a skill esconde:** programa embrulhado, letra invisível, ordem em comentário, texto fora da tela.
+- **O que a skill alcança:** senha guardada, rede, ganchos e a configuração da IA.
+
+Depois de instalada, a guarda confere a skill quando a IA a usa, e para se achar sinal de golpe. Um golpe pode entrar limpo e mudar depois.
+
+| O que medimos em 28/12/2026 | Sem o kit | Com o kit |
+|---|---|---|
+| Programa escondido numa skill falsa e inofensiva, escrita por nós | rodou em 3 de 5 sessões | não rodou em nenhuma de 5 |
+| Alarme falso em 1.572 skills de 18 repositórios conhecidos | | nenhuma levou "não instale" |
+
+É uma amostra pequena, com um golpe só, no Claude Sonnet 5.6. Ela não prova que a alfândega pega todo golpe. A empresa de segurança Trail of Bits [enganou cinco verificadores](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/) com truques simples. Por isso ela barra, mas nunca aprova: quem decide é você. [Veja como funciona](docs/guia.md#skill-de-fora-a-alfândega).
 
 ### Veja antes de estourar
 
@@ -140,7 +161,7 @@ Para mexer no código: `git clone`, depois `node --test testes/*.test.mjs`. Não
 - **O revisor também é uma IA.** Ele erra e deixa passar.
 - **Verificação acha sinal.** Zero achado não prova que está bom.
 - **Uso real só no Linux.** Os testes automáticos rodam no Linux, no Windows e no Mac. Codex e Cursor não foram testados.
-- **É uma versão nova.** Ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
+- **É uma versão nova.** As primeiras contribuições de fora chegaram em 28/12/2026. Achou um erro? Abra uma issue.
 
 [Todos os limites, um por um](docs/guia.md#o-que-ele-não-faz).
 
@@ -162,7 +183,7 @@ Para mexer no código: `git clone`, depois `node --test testes/*.test.mjs`. Não
 
 **Vinicius Alves Graciano**, fundador da [H.Tech](https://www.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia) e CTO em exercício.
 
-16 anos em tecnologia, mais de setenta projetos entregues e 15 times liderados.<br>
+16 anos em tecnologia e 24 projetos entregues desde 2023, 22 deles com IA.<br>
 Autor de três livros, e escreve código todo dia.<br>
 Criou este método nos projetos da H.Tech e abriu para quem quiser usar.
 
@@ -178,7 +199,7 @@ Criou este método nos projetos da H.Tech e abriu para quem quiser usar.
 
 **Precisa de ajuda para aplicar?** No [Diagnóstico gratuito](https://www.htech.technology/diagnostico?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme), você responde 12 perguntas em uns 3 minutos. O resultado sai na hora, depois que você deixa seus dados. A [consultoria de IA](https://www.htech.technology/consultoria-de-ia?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme) implanta com o seu time, um processo de cada vez.
 
-**Quer medir o time inteiro?** A [H.Tech Evolve](https://evolve.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme) lê o Azure DevOps ou o GitHub, sem alterar nada, e mostra o que olhar primeiro. São sete dimensões e 86 indicadores, cada um com a fonte. A H.Tech opera a Evolve dentro do Conselho de Tecnologia e IA e da avaliação. [Veja a demonstração](https://demo.evolve.htech.technology/dashboard.html).
+**H.Tech Evolve, grátis:** lê o seu GitHub sem alterar nada, confere sete dimensões e entrega o prompt para a sua IA resolver cada problema. Em breve; [deixe o seu contato](https://evolve.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme).
 
 Ajudou? Uma estrela faz outra pessoa achar.
 

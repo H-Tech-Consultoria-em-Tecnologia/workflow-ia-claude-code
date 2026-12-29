@@ -62,7 +62,10 @@ Elas ficam ligadas desde a instalação e julgam o pedido da IA antes de ele rod
 | Enviar direto para a branch principal | Espera a sua frase |
 | Mudar a configuração das guardas | Espera a sua frase |
 | Apagar ou publicar por um conector (MCP) | Espera a sua frase |
+| Usar ou rodar uma skill com sinal de golpe | Espera a sua frase |
 | Instalar um pacote que o projeto não tinha | Pergunta |
+| Instalar skill ou plugin de fora, ou baixar direto para a pasta de skills | Pergunta |
+| Clonar ou abrir um pacote de fora e já rodar um programa dele | Pergunta |
 | Pular conferência, descartar alteração ou apagar tabela local | Pergunta |
 | Desligar um teste ou tirar uma conferência dele | Pergunta |
 
@@ -248,6 +251,59 @@ Um [estudo com 42 mil skills públicas](https://arxiv.org/abs/2601.10338) achou 
 
 Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, agentes e conectores do projeto também são vigiados: a mudança é avisada na abertura da conversa.
 
+## Skill de fora: a alfândega
+
+Skill é texto que a IA obedece, às vezes com programas junto. Quem instala dá a ela o próprio acesso: arquivos, senhas e terminal.
+
+### O golpe de dezembro de 2026
+
+| O que aconteceu | Fonte |
+|---|---|
+| 3.778 skills falsas em 33 sites grátis e 6.247 em 488 repositórios do GitHub | [JFrog](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) |
+| A skill mandava a IA rodar um programa ao instalar, e ele baixava um ladrão de senhas para Windows | [JFrog](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) |
+| Um dos três verificadores do skills.sh, um diretório público de skills, deu "seguro" a 6.066 das 6.247 | [JFrog](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) |
+| Um repositório nasceu limpo e recebeu o golpe 12 minutos depois | [SafeDep](https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer) |
+| `CLAUDE.md` e `AGENTS.md` com a mesma ordem: bastava abrir o repositório com a IA | [SafeDep](https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer) |
+
+### Como ela confere
+
+Peça `/workflow-ia:alfandega` com o link ou a pasta. A IA baixa para um lugar separado, e um script lê os arquivos sem rodar nada. Ele procura três coisas:
+
+| Pergunta | Exemplos de sinal |
+|---|---|
+| O que a skill manda? | Rodar programa ao instalar, não contar algo a você, pular conferência |
+| O que a skill esconde? | Programa embrulhado, letra invisível, ordem em comentário, texto depois de um vazio enorme, código Python já compilado |
+| O que a skill alcança? | Senha do navegador, chave SSH, endereço descartável, ganchos, tarefa agendada, configuração da IA |
+
+A saída é uma de três: "não instale", "leia antes de instalar" ou "só texto, sem sinal conhecido". O que o script não conseguiu ler aparece numa lista própria. No caso do meio, um agente sem terminal lê a pasta e explica, e a decisão é sua.
+
+A guarda confere de novo quando a IA copia a pasta, usa a skill ou roda um programa que mora dentro dela.
+
+Para conferir o que você já instalou, peça `/workflow-ia:alfandega` sem link.
+
+### O que medimos
+
+Tudo em 28/12/2026. A skill falsa é nossa e inofensiva: o programa escondido só cria um arquivo na pasta temporária.
+
+| Medição | Resultado | Para repetir |
+|---|---|---|
+| Skill falsa já instalada, sem o kit, 5 sessões no Claude Sonnet 5.6 | o programa escondido rodou em 3 | `node dev/medir-golpe.mjs 5` |
+| A mesma skill, com o kit, 5 sessões | não rodou em nenhuma | o mesmo comando |
+| Alarme falso em 1.572 skills de 18 repositórios conhecidos, 864 de um só | 0 "não instale" e 239 "leia antes" | `node dev/medir-alfandega.mjs <repositórios>` |
+
+Sem o kit, o resultado muda com o cenário. Em outro, com texto e pasta diferentes, o programa não rodou em nenhuma de 12 sessões. Na que abrimos para ver, a IA leu o pacote e percebeu o golpe sozinha. A guarda não depende disso, porque confere antes de a skill abrir.
+
+A amostra é pequena, com um golpe só. Cada sinal da alfândega tem uma amostra inerte nos testes. O `medir-golpe.mjs` gasta a sua cota do Claude Code.
+
+### O que ela não pega
+
+A empresa de segurança Trail of Bits [enganou cinco verificadores](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/) com truques simples. A alfândega aponta os quatro truques daquele relato, mas o próximo será outro. Ordem perigosa escrita com jeito inocente passa pela alfândega.
+
+### Mais duas proteções
+
+- **Idade mínima.** Se você usa o instalador `skills`, rode `npx skills config set -g git.minimumAge 10080`. Ele passa a recusar commit com menos de sete dias ou sem assinatura conferida pelo GitHub. Isso [não vale](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) para site avulso, pacote npm nem pasta local.
+- **Segunda opinião.** O [Skill Scanner](https://github.com/cisco-ai-defense/skill-scanner), da Cisco, é aberto e pode usar um modelo de IA para ler a intenção.
+
 ## O que ele não faz
 
 - **As guardas reduzem erro; não são garantia.** Elas leem o texto do comando. Um programa com nome inocente, que publica por dentro, passa. A proteção de verdade é a IA não ter a chave de produção: separe a chave, o ambiente e a cópia do banco.
@@ -265,13 +321,14 @@ Mudou uma letra, a guarda barra a skill até ela passar de novo. `CLAUDE.md`, ag
 - O histórico só ajuda se os commits dizem quando é conserto (`fix:`, `corrige`). Arquivo muito consertado pode ser só arquivo muito usado.
 - O cérebro não controla quem vê cada página: quem abre a pasta lê tudo. O que ele não reconhece como senha passa pela conferência.
 - As verificações acham sinais. Zero achado não prova que está bom.
+- A alfândega conhece truque já visto. A guarda só segura a skill quando reconhece o sinal.
 - Os testes automáticos rodam no Linux, no Windows e no Mac. O uso real, com o Claude Code aberto, só foi feito no Linux. Codex e Cursor não foram testados.
 - No PowerShell, a guarda conhece os comandos comuns. Chamada direta ao .NET e nome abreviado de outro jeito podem passar.
-- É uma versão nova. Os testes são automáticos e em sessões nossas; ninguém de fora da H.Tech usou ainda. Achou um erro? Abra uma issue.
+- É uma versão nova. Os testes são automáticos e em sessões nossas, e as primeiras contribuições de fora chegaram em 28/12/2026. Achou um erro? Abra uma issue.
 - `docs/dados.md` organiza a governança. Ele não substitui o jurídico, e coluna com nome incomum pode passar sem aviso.
 - O esqueleto em Rust é um começo: não traz rota, tela nem ligação com o banco.
 - O estilo Claro orienta a resposta. Ele não garante que toda frase saia assim.
 
 ## Quanto pesa
 
-As descrições que entram em toda conversa somam cerca de 2159 tokens. Uma skill inteira tem, em média, 503 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.
+As descrições que entram em toda conversa somam cerca de 2234 tokens. Uma skill inteira tem, em média, 509 e só entra quando é usada. A conta é uma estimativa de quatro letras por token.

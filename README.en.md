@@ -41,6 +41,7 @@ You need [Claude Code](https://code.claude.com/docs/en/quickstart), [git](https:
 | The author approves the change | An agent that never saw the conversation reviews it |
 | The same decision comes back every week | The AI reads the company brain before proposing |
 | The repository fills up with AI specs | Specs, proofs and memory live in a folder next to it. Your code repository stays clean |
+| A downloaded skill runs before anyone reads it | Customs checks it before install, and the guard checks it again on every use |
 
 In a [2026 study](https://arxiv.org/abs/2611.25760) of 435 coding-agent reports, 37% had at least one false or unsupported claim.
 
@@ -56,6 +57,7 @@ In a [2026 study](https://arxiv.org/abs/2611.25760) of 435 coding-agent reports,
 | `/workflow-ia:cerebro` | Builds the company brain in Obsidian |
 | `/workflow-ia:conhecer` | Learns your project and proposes skills for it |
 | `/workflow-ia:raio-x` | Checks the repository, offline |
+| `/workflow-ia:alfandega` | Checks a skill, plugin or repository from outside before you install it, without running any of it |
 | `/workflow-ia:pesquisar` | Picks a technical base, with sources and an expiry date |
 | `/workflow-ia:professor` | Makes a text true and clear |
 | `/workflow-ia:auditar` | Shows what was done and who decided |
@@ -63,6 +65,14 @@ In a [2026 study](https://arxiv.org/abs/2611.25760) of 435 coding-agent reports,
 The other 23 skills load when the work calls for them: code, architecture, Rust, tests, UX, git, security, data governance, infrastructure, prompt caching, living docs and more.
 
 ![Status line with context, cache and usage limits](imagens/statusline.png)
+
+## Check a skill before you install it
+
+In December 2026, JFrog counted [about 10,000 fake skills](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/) in a public directory. They copied well-known skills and told the AI to run a program that downloaded a password stealer. The most popular one showed 216,000 installs, a number JFrog calls artificial.
+
+`/workflow-ia:alfandega` (Portuguese for customs) examines a skill before you install it, without running any of it. It looks at what the skill orders, what it hides and what it can reach. After install, the guard checks the skill whenever the AI uses it and stops if it finds a sign of an attack. An attack can arrive clean and change later.
+
+On December 28, 2026, we planted a harmless fake skill with a hidden program. Without the kit, the program ran in 3 of 5 sessions. With the kit, it ran in none of 5. In 1,572 skills from 18 well-known repositories, none got a false "do not install". This is a small sample, with one attack and Claude Sonnet 5.6. It does not prove that customs catches every attack. The security firm Trail of Bits [fooled five scanners](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/) with simple tricks. So customs can stop a skill, but it never approves one. You decide.
 
 ## Limits
 
@@ -78,12 +88,12 @@ Clone it and run `node --test testes/*.test.mjs`. Read [CONTRIBUTING.md](CONTRIB
 
 **Vinicius Alves Graciano**, founder of [H.Tech](https://www.htech.technology/en?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme-en), a Brazilian consultancy, and acting CTO.
 
-16 years in technology, more than seventy projects delivered and 15 teams led. Author of [Tech Maturity](https://www.amazon.com/dp/B0HRTJ8B16).
+16 years in technology and 24 projects delivered since 2023, 22 of them with AI. Author of [Tech Maturity](https://www.amazon.com/dp/B0HRTJ8B16).
 
 [Site](https://www.htech.technology/en/vinicius) · [LinkedIn](https://www.linkedin.com/in/viniciusalvesgraciano) · [Instagram](https://www.instagram.com/viniciusalvesgraciano/) · [YouTube](https://www.youtube.com/@h.techconsulting)
 
 <br clear="left">
 
-**Want to measure the whole team?** [H.Tech Evolve](https://evolve.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme-en) (page in Portuguese) reads Azure DevOps or GitHub, changes nothing, and shows what to look at first. It covers seven dimensions and 86 indicators, each with its source. H.Tech runs it as part of its technology and AI advisory work and its assessments. [See the demo](https://demo.evolve.htech.technology/dashboard.html).
+**H.Tech Evolve, free (in Portuguese):** reads your GitHub without changing anything, checks seven dimensions and gives you the prompt for your AI to fix each problem. Coming soon; [leave your contact](https://evolve.htech.technology/?utm_source=github&utm_medium=kit&utm_campaign=workflow-ia&utm_content=readme-en).
 
 Copyright 2026 H.Tech, [Apache 2.0](LICENSE).

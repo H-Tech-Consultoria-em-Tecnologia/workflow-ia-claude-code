@@ -22,7 +22,7 @@ flowchart TD
 | `plugin/skills/` | Um passo ou uma área por pasta | Até 80 linhas, em português simples |
 | `plugin/scripts/` | Conferência que não depende de IA | Sem rede e sem dependência |
 | `plugin/hooks/` | Ligação com o Claude Code | A guarda com defeito trava. Os outros avisam, e dois param o turno sozinho na hora marcada |
-| `plugin/agents/` | Quem revisa e quem lê sem ver a conversa | Só leitura |
+| `plugin/agents/` | Quem revisa, quem lê sem ver a conversa e quem examina skill de fora | Só leitura; o `fiscal` nem terminal tem |
 | `plugin/modelos/` | Arquivos que a fundação copia | Compila e passa nas próprias conferências |
 | `plugin/output-styles/` | O estilo Claro | Orienta; não garante |
 | `testes/` | Um arquivo por assunto | Todo conserto entra com o teste que falhava |

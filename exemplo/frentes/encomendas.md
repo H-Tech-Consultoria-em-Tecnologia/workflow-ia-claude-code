@@ -18,7 +18,7 @@
 
 ## Especificar
 - Problema: Dona Lia leva 35 minutos por dia para somar encomendas à mão
-- Fim: 2026-12-24
+- Fim: 2026-12-28
 - Número-alvo: 5 minutos por dia
 - Fica fora: cobrança, entrega e passar o caderno para o arquivo, que a filha dela já faz à noite
 - Perguntas abertas: nenhuma
@@ -30,10 +30,10 @@
 - Falhou antes: Cannot find module encomendas.mjs
 
 ## Provar
-- Testes: passou em 2026-12-24 14:27 UTC · código 138784a34812 · `node --test encomendas.test.mjs`
-- Quebra: 4 de 4 percebidas em 2026-12-24 14:27 UTC · código 138784a34812 · encomendas.mjs
+- Testes: passou em 2026-12-28 21:15 UTC · código 5182382c3d49 · `node --test encomendas.test.mjs`
+- Quebra: 4 de 4 percebidas em 2026-12-28 21:15 UTC · código 5182382c3d49 · encomendas.mjs
 - Quebra explicada:
-- Revisão: aprovada em 2026-12-24 14:29 UTC · código 138784a34812 · nada impede; melhoria anotada: número com zero à esquerda
+- Revisão: aprovada em 2026-12-28 21:43 UTC · código 5182382c3d49 · nada impede; melhorias anotadas: número com zero à esquerda e teste de acento decomposto
 - Concluiu sem ajuda: sim, na segunda madrugada
 - Número depois: 4 minutos por dia
 
@@ -41,8 +41,8 @@
 - Muda para quem usa: "vejo o total pronto e não somo mais no papel"
 - Pior caso: "ele me diz o número do pedido errado e eu olho no caderno"
 - Como volta: "somo no caderno, como antes"
-- Aceito por: Dona Lia · código 138784a34812 · trilha 1bae6faec4aa
-- Data: 2026-12-24
+- Aceito por: Dona Lia · código 5182382c3d49 · trilha 721ef0ac0cf2
+- Data: 2026-12-28
 
 ## Ensinar
 - Guia: guias/encomendas.md

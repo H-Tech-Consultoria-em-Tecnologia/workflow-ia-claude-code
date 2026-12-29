@@ -7,9 +7,12 @@ const TROCA = Object.fromEntries(Object.entries(NOMES).flatMap(([n, l]) => l.spl
 const OPCOES = { '-recurse': '-r', '-method': '-X', '-body': '-d', '-infile': '-T', '-outfile': '-o', '-path': '', '-literalpath': '', '-filepath': '', '-uri': '', '-force': '', '-raw': '' };
 
 export function dePowerShell(comando) {
-  const partes = comando.replace(/`\r?\n/g, ' ').replace(/`(.)/g, '$1').replace(/\\/g, '/').match(/"[^"]*"|'[^']*'|[^"']+|["']/g) || [];
+  const inteiro = comando.replace(/`\r?\n/g, ' ').replace(/`(.)/g, '$1').replace(/\\/g, '/')
+    .replace(/\(\s*join-path\s+(?:-path\s+)?("[^"\n]*"|'[^'\n]*'|[^\s()]+)\s+(?:-childpath\s+)?("[^"\n]*"|'[^'\n]*'|[^\s()]+)\s*\)/gi, (m, a, b) => `"${`${a}/${b}`.replace(/['"]/g, '')}"`)
+    .replace(/(^|[;\n{][ \t]*)\$(\w+)[ \t]*=(?!=)[ \t]*([^;\n]*)/g, (m, a, n, v) => `${a}${n}='${v.replace(/['"]/g, '')}' ; ${v}`); // $x = algo guarda o texto e roda o algo
+  const partes = inteiro.match(/"[^"]*"|'[^']*'|[^"']+/g) || [];
   // O que está entre aspas é texto; fora delas, bloco e parêntese abrem um comando novo.
-  const solto = partes.map((x) => (/^["'].+["']$/s.test(x) ? x : x.replace(/\$env:(userprofile|home)\b/gi, '~').replace(/[{}()]/g, ' ; ').replace(/(^|[;|\n]\s*)&(?!&)\s*/g, '$1').replace(/(^|[;|\n]\s*)\$[\w:]+\s*\+?=\s*/g, '$1'))).join('');
+  const solto = partes.map((x) => (/^["'].+["']$/s.test(x) ? x : x.replace(/\$env:(userprofile|home)\b/gi, '~').replace(/[{}()]/g, ' ; ').replace(/(^|[;|\n][ \t]*)&(?!&)[ \t]*/g, '$1').replace(/(^|[;|\n][ \t]*)\$[\w:]+[ \t]*\+?=[ \t]*/g, '$1'))).join('');
   let inicio = true, saida = '';
   for (const x of solto.match(/"[^"]*"|'[^']*'|\s+|&&|\|\||[;|]|[^\s;|&"']+|./g) || []) {
     if (/^(&&|\|\||[;|&])$/.test(x) || /\n/.test(x)) { inicio = true; saida += x; continue; }

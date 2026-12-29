@@ -1,3 +1,4 @@
+import './sem-sobra.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -210,8 +211,8 @@ test('verificação de rag: conta acerto, erro e página proibida', () => {
 test('o guia publica o peso medido e cada skill cabe em 80 linhas', () => {
   const pasta = fileURLToPath(new URL('../plugin/skills/', import.meta.url));
   const textos = readdirSync(pasta).map((n) => readFileSync(join(pasta, n, 'SKILL.md'), 'utf8'));
-  assert.equal(textos.length, 34);
-  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 11);
+  assert.equal(textos.length, 35);
+  assert.equal(textos.filter((t) => !t.includes('user-invocable: false')).length, 12);
   textos.forEach((t) => assert.ok(t.split('\n').length <= 80));
   const fixo = Math.ceil(textos.map((t) => t.split('---')[1]).join('').length / 4);
   const media = Math.round(textos.join('').length / 4 / textos.length);

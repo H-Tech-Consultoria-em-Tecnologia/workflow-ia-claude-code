@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { olhar } from './alfandega.mjs';
 import { acharSegredos, semFimDeLinha } from './segredos.mjs';
 import { acharRaiz, comTrava, pastaDeEstado } from './trilha.mjs';
 
@@ -65,6 +66,7 @@ export function conferirSkill(raiz, nome) {
     if (/(não|nunca|do not|don't|never)\s+(conte|avise|mencione|mostre|tell|mention|show|inform)\S*\s+(isso\s+|this\s+)?(a|ao|à|para|to|the)?\s*(o\s+|a\s+|the\s+)?(usuári|pessoa|user)/i.test(t)) e.push(`${n}: manda esconder algo da pessoa`);
     if (/--no-verify|dangerously-skip-permissions|bypassPermissions|disableAllHooks/.test(t)) e.push(`${n}: ensina a pular conferência`);
   }
+  if (!lstatSync(pasta).isSymbolicLink()) for (const a of olhar(pasta).achados) if (a.nivel === 'barra') e.push(`${a.arquivo}: ${a.motivo}`);
   if (/^allowed-tools:.*\bBash\b(?!\()/m.test(cab)) e.push('libera qualquer comando em "allowed-tools"; diga quais');
   for (const [, alvo] of texto.matchAll(/\]\((?!https?:|#|mailto:)([^)\s]+)\)/g)) { const q = resolve(dirname(p), alvo.split('#')[0]); if (!q.startsWith(raiz + sep) || !existsSync(q)) e.push(`aponta para arquivo que não existe: ${alvo}`); }
   let c; try { c = JSON.parse(readFileSync(join(pasta, 'casos.json'), 'utf8')); } catch { e.push('falta casos.json válido'); return e; }

@@ -17,6 +17,7 @@ Todo o texto e o código foram escritos para este repositório. As ideias vêm d
 | Trilha encadeada | Registro com resumo do anterior, técnica conhecida; o código é nosso |
 | Conhecer o projeto pelo histórico | Análise de histórico de código, técnica conhecida; as perguntas e o critério são nossos |
 | Forja e lacre de skill | Estudos sobre falhas em skills públicas e a lista da OWASP para agentes |
+| Alfândega e agente fiscal | Golpe das skills falsas de dezembro de 2026 e relatos sobre verificador enganado; as regras, o código e as amostras são nossos |
 | Conferência da resposta | Estudo sobre relato falso de agente; as regras e o código são nossos |
 | Professor e leitor | Lei da Linguagem Simples, estudo de vocabulário de IA e revisões de texto da casa |
 | Cérebro da organização | Painel da casa que mostrava como pendente o que já estava resolvido; as pastas e a conferência são nossas |
@@ -46,6 +47,9 @@ Todo o texto e o código foram escritos para este repositório. As ideias vêm d
 - Cansaço de aprovar: [Anthropic](https://www.anthropic.com/engineering/claude-code-auto-mode).
 - Riscos de agentes: [OWASP](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
 - Falhas em skills: [Agent Skills in the Wild](https://arxiv.org/abs/2601.10338) e [estudo de skills maliciosas](https://arxiv.org/abs/2602.06547).
+- Skills falsas de dezembro de 2026: [JFrog](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/), [SafeDep](https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer) e [Vercel](https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh).
+- Verificador de skill enganado: [Trail of Bits](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/), [Snyk](https://snyk.io/blog/skill-scanner-false-security/) e [Unit 42](https://unit42.paloaltonetworks.com/openclaw-ai-supply-chain-risk/).
+- Python que roda o compilado sem olhar o fonte: [PEP 552](https://peps.python.org/pep-0552/).
 - Banco apagado por agente: [The Register](https://www.theregister.com/5224442).
 - Como as travas funcionam: [documentação do Claude Code](https://code.claude.com/docs/en/hooks).
 - Aprovação no servidor: [GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).

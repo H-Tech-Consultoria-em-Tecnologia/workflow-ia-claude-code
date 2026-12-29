@@ -4,75 +4,20 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { instaladas, olhar } from '../scripts/alfandega.mjs';
 import { marca, pareceFrase, passar } from '../scripts/portao.mjs';
+import { inteiro, lerComando, noDisco, porDentroDe, Rastro, rodaAEntrada, rodaODeDentro, separar, tirarTextos } from '../scripts/comando.mjs';
+import { jaEraDaqui, lerPedido, traz } from '../scripts/pasta-de-skill.mjs';
 import { conectorSensivel, tocaProducao } from '../scripts/producao.mjs';
 import { dePowerShell, palavras } from '../scripts/powershell.mjs';
 import { acharSegredos, arquivoDeSegredo } from '../scripts/segredos.mjs';
 import { drift } from '../scripts/skills.mjs';
 import { ligado } from '../scripts/sozinho.mjs';
-import { acharRaiz, participa, registrar } from '../scripts/trilha.mjs';
+import { acharRaiz, participa, principalDe, registrar } from '../scripts/trilha.mjs';
 
-/** Tira do comando o texto entregue por <<. Devolve o que sobra, o que foi gravado e o que ainda roda. */
-export function tirarTextos(linha) {
-  const gravados = {}, rodam = [], programas = [], fora = [], linhas = linha.split('\n');
-  for (let i = 0; i < linhas.length; i++) {
-    const l = linhas[i], marcas = [...l.matchAll(/(?<!<)<<(-?)\s*(["']?)([A-Za-z_]\w*)\2/g)];
-    fora.push(marcas.length ? l.replace(/(?<!<)<<-?\s*(["']?)[A-Za-z_]\w*\1/g, '') : l);
-    for (const [, tab, aspas, fim] of marcas) {
-      const corpo = [];
-      for (i++; i < linhas.length && (tab ? linhas[i].replace(/^\t+/, '') : linhas[i]) !== fim; i++) corpo.push(linhas[i]);
-      const texto = corpo.join('\n'), destino = l.match(/>{1,2}\s*["']?([^\s"'|;&]+)/)?.[1] || l.match(/\btee\s+(?:-a\s+)?["']?([^\s"'|;&]+)/)?.[1];
-      if (destino && !/^\/dev\//.test(destino)) gravados[destino] = texto;
-      if (/(^|[\s;|&(])(ba|z|da)?sh(\s+-\w+)*\s*<<|\|\s*(ba|z|da)?sh\b/.test(l)) rodam.push(texto);
-      else if (!aspas) rodam.push(...[...texto.matchAll(/\$\(([^()]*)\)|`([^`]*)`/g)].map((m) => m[1] ?? m[2]));
-      if (/\b(python3?|node|deno|bun|perl|ruby)\b/.test(l)) programas.push(texto);
-    }
-  }
-  return { resto: fora.join('\n'), gravados, rodam, programas };
-}
-
-/** Separa uma linha de shell em comandos, respeitando aspas. Texto entre aspas nunca vira comando. */
-export function separar(linha) {
-  const cmds = [], dentro = [];
-  let atual = [], pal = '', tem = false, aspas = null, pula = false;
-  const fechaPal = () => { if (tem) { if (!pula) atual.push(pal); pula = false; } pal = ''; tem = false; };
-  const fechaCmd = () => { fechaPal(); pula = false; if (atual.length) cmds.push(atual); atual = []; };
-  for (let i = 0; i < linha.length; i++) {
-    const c = linha[i];
-    if (aspas) {
-      if (c === aspas) aspas = null;
-      else if (aspas === '"' && (c === '`' || (c === '$' && linha[i + 1] === '('))) { // isto roda, mesmo entre aspas
-        const ini = i + (c === '`' ? 1 : 2); let n = 1, k = ini;
-        for (; k < linha.length && n; k++) { if (c === '`') { if (linha[k] === '`') n = 0; } else if (linha[k] === '(') n++; else if (linha[k] === ')') n--; }
-        dentro.push(...separar(linha.slice(ini, k - 1))); pal += '$(...)'; i = k - 1;
-      }
-      else if (c === '\\' && aspas === '"' && /["\\$`]/.test(linha[i + 1] || '')) pal += linha[++i];
-      else pal += c;
-    } else if (c === '"' || c === "'") { aspas = c; tem = true; }
-    else if (c === '\\') { if (linha[i + 1] === '\n') i++; else { pal += linha[++i] ?? ''; tem = true; } }
-    else if (c === '#' && !tem) { while (i + 1 < linha.length && linha[i + 1] !== '\n') i++; }
-    else if (c === '&' && linha[i + 1] === '>') fechaPal();
-    else if (c === '>') { // o destino da saída não é argumento
-      if (/^\d+$/.test(pal)) { pal = ''; tem = false; } else fechaPal();
-      while (/[>|]/.test(linha[i + 1] || '')) i++;
-      if (linha[i + 1] === '&') { i++; while (/[\d-]/.test(linha[i + 1] || '')) i++; } else if (linha[i + 1] !== '(') pula = true;
-    }
-    else if (/[;&|\n()`]/.test(c)) fechaCmd();
-    else if (/\s/.test(c)) fechaPal();
-    else { pal += c; tem = true; }
-  }
-  fechaCmd();
-  return [...dentro, ...cmds.flatMap((c) => {
-    let p = c;
-    while (p.length && (/^[A-Za-z_]\w*=/.test(p[0]) || ['sudo', 'env', 'command', 'time', 'nohup', 'nice', 'exec', 'xargs', 'then', 'do', 'else', 'if', '!', '{'].includes(p[0]) || p[0] === 'timeout')) p = p.slice(p[0] === 'timeout' ? 2 : 1);
-    if (p[0] === 'eval') return separar(p.slice(1).join(' '));
-    if (p[0] === 'find') { const i = p.findIndex((x) => /^-(exec|execdir|ok)$/.test(x)); if (i > 0) return [p, ...separar(p.slice(i + 1).filter((x) => x !== ';' && x !== '+').join(' '))]; }
-    if (/^(ba|z|da)?sh$/.test(p[0] || '')) { const i = p.findIndex((x) => /^-[a-z]*c$/.test(x)); if (i > 0 && p[i + 1]) return separar(p[i + 1]); }
-    return p.length ? [p] : [];
-  })];
-}
+export { separar, tirarTextos };
 
 const barrar = (motivo) => ({ decisao: 'deny', motivo });
 const perguntar = (motivo) => ({ decisao: 'ask', motivo });
@@ -101,6 +46,23 @@ export function pacotesNovos(p) {
   return nomes;
 }
 
+const golpe = (o) => o.graves.slice(0, 3).map((a) => `${a.arquivo} ${a.motivo}`).join('; ');
+const DIRETO = 'Isto põe skill de fora direto no lugar onde a IA a usa. Baixe para uma pasta separada, passe na alfândega e só depois copie.';
+/** Instalar, copiar ou rodar skill de fora. "lido" vem de lerComando; "conferir" olha a pasta com a alfândega e devolve os sinais graves, ou só de quem ela é. */
+export function skillDeFora(lido, { raiz = lido.cwd, conferir }) {
+  return lerPedido(lido).map((f) => {
+    if (f.tipo === 'instala' || f.tipo === 'plugin') return perguntar('Isto instala skill ou plugin de fora, que passa a rodar com o seu acesso. Antes, baixe para uma pasta separada e passe na alfândega (skill "alfandega"). Estrela e número de instalações não provam nada.');
+    if (f.tipo === 'traz') return f.atualiza && conferir(f.em, true)?.doProjeto ? null : perguntar(DIRETO); // git pull no próprio projeto não traz skill de fora
+    if (f.tipo === 'copia' && jaEraDaqui(f, raiz)) return null;
+    const o = f.chegou ? null : conferir(f.origem || f.pasta); // o que chega nesta mesma linha ainda não é o que está no disco
+    if (f.tipo === 'roda') return o?.graves.length ? portao(`Este programa mora numa skill com sinal de golpe: ${golpe(o)}.`) : null;
+    if (!o) return perguntar(`Não consegui ver a origem "${f.escrito.slice(0, 80)}", que vai virar skill. Ela ainda não existe, não me deixa ler ou tem variável no caminho. Baixe num comando, passe na alfândega e copie em outro.`);
+    if (o.graves.length) return portao(`Esta pasta tem sinal de golpe: ${golpe(o)}.`);
+    if (o.parou) return perguntar('Esta pasta é grande demais para conferir agora, e vai virar skill. Copie só a pasta da skill, ou passe a alfândega nela antes.');
+    return o.deFora ? perguntar(`Esta pasta vem de fora do projeto e vai virar skill. A alfândega não achou sinal grave${o.roda ? ', mas ela traz programa' : ''}. A pessoa leu o que ela faz?`) : null;
+  }).filter(Boolean);
+}
+
 export function regrasDoProjeto(regras, onde, texto) {
   for (const r of Array.isArray(regras) ? regras : []) {
     if (!r?.[onde]) continue;
@@ -109,8 +71,8 @@ export function regrasDoProjeto(regras, onde, texto) {
   return null;
 }
 
-const escreveArquivo = (linha) => (p) => /(^|[^0-9&])>{1,2}\s*["']?[^&\s]*(\.workflow-ia|frentes(?![\w-])|\.claude\/settings)/.test(linha)
-  || /^(tee|rm|mv|cp|truncate|dd|install|ln|chmod|patch|unlink|shred|rsync)$/.test(p[0]) && (p.some((x) => /\.workflow-ia|frentes(?![\w-])|\.claude\/settings/.test(x)) || /\bcd\s+\S*(\.workflow-ia|frentes)/.test(linha))
+const escreveArquivo = (linha, sai = /(^|[^0-9&])>{1,2}\s*["']?[^&\s>]*(\.workflow-ia|frentes(?![\w-])|\.claude\/settings)/.test(linha), entra = /\bcd\s+\S*(\.workflow-ia|frentes)/.test(linha)) => (p) => sai
+  || /^(tee|rm|mv|cp|truncate|dd|install|ln|chmod|patch|unlink|shred|rsync)$/.test(p[0]) && (p.some((x) => /\.workflow-ia|frentes(?![\w-])|\.claude\/settings/.test(x)) || entra)
   || (p[0] === 'git' && /^(checkout|restore|apply|stash|rm|mv)$/.test(semGlobais(p)[0]) && p.some((x) => /\.workflow-ia|frentes(?![\w-])/.test(x)))
   || (p[0] === 'find' && p.some((x) => /^-(delete|exec|execdir|ok)$/.test(x)))
   || (/^(sed|perl|ruby)$/.test(p[0]) && p.some((x) => /^-[a-zA-Z]*i/.test(x)))
@@ -124,44 +86,44 @@ function lidos(p) {
   return a.filter((_, k) => k !== i);
 }
 
-/** O que um script, um atalho do package.json ou um alvo do Makefile roda de verdade. */
-function porDentro(p, lerNovo) {
-  if (/^(ba|z|da)?sh$/.test(p[0]) && p[1] === '-n') return [];
-  const limpar = (t) => t.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
-  if (/^(npm|pnpm|yarn|bun)$/.test(p[0])) {
-    let s = {}; try { s = JSON.parse(lerNovo('package.json') || '{}').scripts || {}; } catch { /* package.json inválido */ }
-    const n = p.slice(1).find((x) => !x.startsWith('-') && !/^(run|run-script)$/.test(x));
-    return n && typeof s[n] === 'string' ? [s[`pre${n}`], s[n], s[`post${n}`]].filter(Boolean) : [];
+const BAIXOU = 'Este comando baixa código da internet e roda sem ninguém ler.';
+/** Baixar e já rodar: curl … | sudo -E bash, sh -c "$(curl …)", curl -o i.sh … && bash i.sh. Clonar ou abrir um pacote e já rodar o que veio nele é pergunta.
+ *  "existe" diz se o arquivo já está no disco; o que ainda vai chegar, ninguém leu. */
+export function baixaERoda({ linha, passos }, existe) {
+  const solta = linha.replace(/\\\n/g, ' ').replace(/\|\s*\n\s*/g, '| '); // o | no fim da linha continua na de baixo
+  if (/\b(ba|z)?sh\s+<\(\s*(curl|wget)/.test(solta) || solta.split(/[;&\n]/).some((t) => { const i = t.search(/\b(curl|wget)\b/); return /\|\s*(sudo\s+)?(ba|z|da)?sh\b/.test(t.slice(i)); })) return portao(BAIXOU);
+  let pergunta = null;
+  for (const { p, entra, dentro, codigos } of passos) {
+    const semArquivo = [...(rodaAEntrada(p) ? entra : []), ...(rodaODeDentro(p) ? dentro : [])];
+    if (semArquivo.includes('rede') || codigos.some(([, m]) => m.has('rede'))) return portao(BAIXOU);
+    if (semArquivo.includes('pasta') || codigos.some(([onde, m]) => (m.has('pasta') || (m.has('solta') && !onde.includes('$'))) && !existe(onde))) pergunta = perguntar('Este comando traz código de fora e já roda um programa dele, sem ninguém ler. Baixe num comando, olhe o que vai rodar e rode em outro.');
   }
-  if (p[0] === 'make') {
-    const m = lerNovo('Makefile'), alvos = p.slice(1).filter((x) => /^[\w.-]+$/.test(x) && !x.startsWith('-'));
-    return alvos.flatMap((a) => { const b = m.match(new RegExp(`^${a.replace(/\./g, '\\.')}[ \\t]*:[^\\n]*\\n((?:\\t[^\\n]*\\n?)*)`, 'm')); return b ? [b[1].replace(/^\t[@-]*/gm, '')] : []; });
-  }
-  const f = /^((ba|z|da)?sh|source|\.)$/.test(p[0]) ? p.slice(1).find((x) => !x.startsWith('-')) : /^(\.{1,2}\/|\/).*|\.sh$/.test(p[0]) ? p[0] : null;
-  const t = f ? lerNovo(f) : '';
-  return t && (/\.(sh|bash|zsh)$/.test(f) || /^#!.*\b(ba|z|da)?sh\b/.test(t)) ? [limpar(t)] : [];
+  return pergunta;
 }
 
-export function julgarComando(inteira, { git = () => '', lerNovo = () => '', merge = 'barrar', regras = [], conhecidos = '', hostsDeTeste = [], seguros = [], fundo = 0 } = {}) {
-  const { resto: linha, gravados, rodam, programas } = tirarTextos(inteira);
-  const lerDisco = lerNovo;
-  lerNovo = (n) => gravados[n] ?? lerDisco(n);
-  const cmds = [...separar(linha), ...rodam.flatMap(separar)];
-  const achados = [];
+export function julgarComando(inteira, { git = () => '', lerNovo = () => '', merge = 'barrar', regras = [], conhecidos = '', hostsDeTeste = [], seguros = [], conferir = () => null, existe = () => true, cwd = process.cwd(), raiz = cwd, fundo = 0, rastro = new Rastro(), vistos = new Set() } = {}) {
+  const lido = lerComando(inteira, cwd, { traz, rastro }), { linha, rodam, programas, passos } = lido, doDisco = lerNovo;
+  lerNovo = noDisco(doDisco, cwd);
+  const cmds = [...separar(linha), ...rodam.flatMap((x) => separar(x))];
+  const resto = { git, merge, regras, conhecidos, hostsDeTeste, seguros, conferir, existe, raiz, rastro, vistos, fundo: fundo + 1 };
+  const achados = [], escreve = () => [...cmds, []].some(escreveArquivo(linha)); // o comando vazio é o "> arquivo" sozinho, que apaga o que havia
   const vaiAdicionar = cmds.some((p) => p[0] === 'git' && semGlobais(p)[0] === 'add');
-  if (/\b(curl|wget)\b[^;&\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b|\b(ba|z)?sh\s+<\(\s*(curl|wget)/.test(linha)) achados.push(portao('Este comando baixa código da internet e roda sem ninguém ler.'));
+  const baixou = baixaERoda(lido, existe);
+  if (baixou) achados.push(baixou);
   if (cmds.some((p) => p.some((x) => /pessoa\.mjs$/.test(x)) || (/^(claude|crontab|at)$/.test(p[0]) && pareceFrase(p.join(' ')))) || (pareceFrase(linha) && /pessoa\.mjs|\bclaude\b/.test(linha))) achados.push(barrar('Só a pessoa escreve a frase do portão, no teclado dela.'));
-  if (/(^|[\s'"=/])(\.workflow-ia|\*?frentes)(?![\w.-])/.test(linha) && cmds.some(escreveArquivo(linha))) achados.push(barrar('A ficha e a trilha não mudam por comando de shell. Use a edição normal na ficha; carimbo, só pelos scripts do fluxo.'));
-  if (/\.claude\/settings[^\s'"]*\.json/.test(linha) && cmds.some(escreveArquivo(linha))) achados.push(portao('Este comando mexe na configuração que liga as guardas.'));
+  if (/[\s'"=/>](\.workflow-ia|\*?frentes)(?![\w.-])/.test(linha) && escreve()) achados.push(barrar('A ficha e a trilha não mudam por comando de shell. Use a edição normal na ficha; carimbo, só pelos scripts do fluxo.'));
+  if (/\.claude\/settings[^\s'"]*\.json/.test(linha) && escreve()) achados.push(portao('Este comando mexe na configuração que liga as guardas.'));
   if (programas.some((x) => /frentes\/|\.workflow-ia\b/.test(x) && /['"][wax]\+?b?['"]|write|unlink|remove|rename|rmSync|appendFile/.test(x))) achados.push(barrar('A ficha e a trilha não mudam por programa. Use a edição normal na ficha; carimbo, só pelos scripts do fluxo.'));
-  for (const p of cmds) if (fundo < 4) for (const texto of porDentro(p, lerNovo)) {
-    const r = julgarComando(texto, { git, lerNovo, merge, regras, conhecidos, hostsDeTeste, seguros, fundo: fundo + 1 });
-    if (r) achados.push({ ...r, motivo: `${r.motivo} (dentro de "${p.slice(0, 3).join(' ')}")` });
+  if (fundo < 4) for (const { texto, aqui, cru } of porDentroDe(passos, rastro, doDisco, rodam)) {
+    const chave = `${aqui}\0${texto}`; if (vistos.has(chave)) continue; vistos.add(chave); // roteiro que chama a si mesmo se lê uma vez
+    const r = julgarComando(texto, { ...resto, lerNovo: noDisco(doDisco, aqui), cwd: aqui });
+    if (r) achados.push({ ...r, motivo: `${r.motivo} (dentro de "${cru.slice(0, 3).join(' ')}")` });
   }
   for (const p of cmds) if (fundo < 4 && /^(pwsh|powershell)(\.exe)?$/i.test(p[0])) {
-    const i = p.findIndex((x) => /^-c(ommand)?$/i.test(x)), r = julgarPowerShell(i > 0 ? p.slice(i + 1).join(' ') : p.join(' '), { git, lerNovo, merge, regras, conhecidos, hostsDeTeste, seguros, fundo: fundo + 1 });
+    const i = p.findIndex((x) => /^-c(ommand)?$/i.test(x)), r = julgarPowerShell(p.slice(i + 1).join(' '), { ...resto, lerNovo, cwd });
     if (r) achados.push(r);
   }
+  achados.push(...skillDeFora(lido, { raiz, conferir }));
   for (const p of cmds) {
     const prod = tocaProducao(p, { hostsDeTeste, seguros });
     if (prod) achados.push(prod.nivel === 'portao' ? portao(`Isto ${prod.motivo}.`) : perguntar(prod.motivo));
@@ -216,7 +178,8 @@ export function julgarPowerShell(comando, opcoes = {}) {
   if (/\[(system\.)?io\.|streamreader|get-item|readall|readlines/i.test(c) && palavras(c).some(arquivoDeSegredo)) achados.push(barrar('Este comando mostra segredo à IA, e o que ela lê sai desta máquina. Peça à pessoa só o nome da variável.'));
   if (/::(write|append|delete|move|copy|create)/i.test(c) && /\.workflow-ia|frentes[\\/]/.test(c)) achados.push(barrar('A ficha e a trilha não mudam por comando de shell. Use a edição normal na ficha; carimbo, só pelos scripts do fluxo.'));
   if (/::(write|append|delete|move|copy|create)/i.test(c) && /\.claude[\\/]settings/.test(c)) achados.push(portao('Este comando mexe na configuração que liga as guardas.'));
-  if (/\b(iex|invoke-expression)\b/i.test(c) && /\b(iwr|irm|invoke-webrequest|invoke-restmethod|curl|wget)\b|download(string|file)/i.test(c)) achados.push(portao('Este comando baixa código da internet e roda sem ninguém ler.'));
+  if (/\b(iex|invoke-expression)\b/i.test(c) && /\b(iwr|irm|invoke-webrequest|invoke-restmethod|curl|wget)\b|download(string|file)/i.test(c)) achados.push(portao(BAIXOU));
+  if (/downloadfile|extracttodirectory/i.test(c) && /\.(claude|agents|cursor|codex)[\\/]+(skills|plugins)/i.test(c)) achados.push(perguntar(DIRETO));
   if (/\s-e(nc|ncodedcommand|c)?\s+[A-Za-z0-9+/=]{16,}/i.test(c)) achados.push(portao('Este comando está codificado, e ninguém consegue ler o que ele faz.'));
   if (/\b(get-childitem|gci|dir|ls|get-item)\s+(-path\s+)?env:/i.test(c)) achados.push(perguntar('Este comando mostra todas as variáveis, inclusive senhas.'));
   const { fundo = 0, lerNovo = () => '' } = opcoes, roteiro = fundo < 4 && lerNovo(palavras(c).find((x) => /\.ps1$/i.test(x)) || '');
@@ -248,7 +211,26 @@ export function julgarEdicao(arquivo, antes, depois) {
 
 const FRASE = (c) => `Pare e peça à pessoa. Se ela concordar, ela digita sozinha na conversa, sem mais nada: libero ${c} como <nome dela>. Vale uma vez, para este pedido, por 10 minutos. Explique antes o que vai mudar e como voltar.`;
 
-export function julgarPedido(e, raiz) {
+/** O repositório em que a pasta está: o primeiro .git, dela para cima. */
+const repoDe = (p) => { for (let d = p; ; d = dirname(d)) { if (existsSync(join(d, '.git'))) return d; if (dirname(d) === d) return null; } };
+/** Olha a pasta, ou o arquivo, agora, e não quando chegou: o golpe costuma entrar limpo e mudar depois. Nulo: não existe, ou não dá para ler.
+ *  Com "soDono", diz só de quem é o repositório em que ela está, ou vai estar. */
+function conferirPasta(nome, cwd, raiz, ate, soDono) {
+  let real = inteiro(nome, cwd), r; if (soDono) while (!existsSync(real) && dirname(real) !== real) real = dirname(real);
+  try { real = realpathSync(real); r = soDono ? { achados: [], sozinho: [] } : olhar(real, { ate }); } catch { return null; }
+  const nela = (b) => { try { return (real + sep).startsWith(realpathSync(b) + sep); } catch { return false; } }, igual = (a, b) => { try { return realpathSync(a) === realpathSync(b); } catch { return false; } };
+  const repo = repoDe(real), baixado = /[\\/](node_modules|site-packages|vendor)[\\/]/.test(real); // o que foi baixado para dentro do projeto continua sendo de fora
+  const doProjeto = !baixado && (repo ? igual(principalDe(repo), principalDe(raiz)) : participa(raiz) && nela(raiz));
+  return { graves: r.achados.filter((a) => a.nivel === 'barra'), parou: r.parou, roda: r.comCodigo > 0 || r.sozinho.length > 0, doProjeto, deFora: !doProjeto && !['.claude', '.agents', '.cursor', '.codex'].some((d) => ['skills', 'plugins'].some((x) => nela(join(homedir(), d, x)))) };
+}
+function ondeMora(skill, raiz) {
+  const [dono, nome] = skill.includes(':') ? skill.split(':') : [null, skill];
+  if (!/^[\w.-]+$/.test(nome)) return [];
+  if (dono) return instaladas(null).filter((x) => x.nome.startsWith(`plugin: ${dono}@`)).map((x) => join(x.pasta, 'skills', nome));
+  return [join(raiz, '.claude', 'skills', nome), ...instaladas(null).filter((x) => basename(x.pasta) === nome).map((x) => x.pasta)];
+}
+
+export function julgarPedido(e, raiz, ate = performance.now() + 4000) { // o gancho tem 10 segundos; a conferência de pasta para em 4
   const t = e.tool_input || {}, nome = e.tool_name || '', cwd = e.cwd || process.cwd();
   let config = {};
   const pc = join(raiz, '.workflow-ia.json');
@@ -256,13 +238,15 @@ export function julgarPedido(e, raiz) {
   if (['Bash', 'PowerShell', 'Monitor'].includes(nome) && typeof t.command === 'string') {
     const git = (...a) => { try { return execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
     const lerNovo = (n) => { try { const p = resolve(cwd, n); return statSync(p).size < 1 << 20 ? readFileSync(p, 'utf8') : ''; } catch { return ''; } };
-    const conhecidos = ['package.json', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'go.mod', 'Gemfile', 'composer.json'].map(lerNovo).join('\n');
-    return (nome === 'PowerShell' ? julgarPowerShell : julgarComando)(t.command, { git, lerNovo, conhecidos, merge: config.merge, regras: config.regras, hostsDeTeste: config.hostsDeTeste, seguros: config.seguros });
+    const vistas = new Map(), conhecidos = ['package.json', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'go.mod', 'Gemfile', 'composer.json'].map(lerNovo).join('\n');
+    return (nome === 'PowerShell' ? julgarPowerShell : julgarComando)(t.command, { git, lerNovo, conhecidos, conferir: (x, soDono) => { const k = `${soDono}:${x}`; return vistas.get(k) ?? vistas.set(k, conferirPasta(x, cwd, raiz, ate, soDono)).get(k); }, existe: existsSync, cwd, raiz, merge: config.merge, regras: config.regras, hostsDeTeste: config.hostsDeTeste, seguros: config.seguros });
   }
   if (nome === 'Read') return arquivoDeSegredo(t.file_path || '') ? barrar('Este arquivo guarda segredo, e o que a IA lê sai desta máquina. Peça à pessoa só o nome da variável.') : null;
   if (nome === 'Skill') {
-    const d = drift(raiz).find((x) => x.nome === t.skill);
-    return d?.estado === 'mudou depois da aprovação' ? barrar(`A skill "${t.skill}" mudou depois que a pessoa aprovou. Mostre a diferença, rode os casos e peça a frase: aprovo skill ${t.skill} como <nome dela>.`) : null;
+    const d = drift(raiz).find((x) => x.nome === t.skill), ruim = ondeMora(String(t.skill), raiz).map((p) => conferirPasta(p, cwd, raiz, ate)).find((o) => o?.graves.length);
+    const sinal = ruim ? `A skill "${t.skill}" tem sinal de golpe: ${golpe(ruim)}.` : '';
+    if (d?.estado === 'mudou depois da aprovação') return barrar([`A skill "${t.skill}" mudou depois que a pessoa aprovou.`, sinal, `Mostre a diferença, rode os casos e peça a frase: aprovo skill ${t.skill} como <nome dela>.`].filter(Boolean).join(' '));
+    return sinal ? portao(sinal) : null;
   }
   if (nome.startsWith('mcp__')) {
     const c = conectorSensivel(nome, t);
