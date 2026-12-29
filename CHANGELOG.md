@@ -1,5 +1,10 @@
 # Mudanças
 
+## Ainda sem versão
+
+- Se o código mudar durante o teste ou a quebra de propósito, a ficha mostra os arquivos alterados e pede uma nova prova. Errar o nome do arquivo antes de começar preserva a prova anterior.
+- A quebra aceita falhas de teste com códigos de 1 a 125. Prazo vencido, erro de execução, interrupção ou saída de 126 em diante deixam o resultado inconclusivo.
+
 ## 2.6.0
 
 - **Trabalhar sem você na tela:** `/workflow-ia:sozinho` fecha o escopo com você e confere se dá para começar. Depois, entrega a frase do `/goal` que mantém a IA trabalhando.

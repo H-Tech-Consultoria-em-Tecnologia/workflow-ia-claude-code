@@ -10,7 +10,7 @@ Abra uma issue com o modelo "Algo deu errado". Diga o sistema, a versão do Node
 
 1. Abra uma issue antes de mudança grande, para combinar o caminho.
 2. Escreva o teste que falha antes do conserto.
-3. Rode `node --test testes/ exemplo/`. Não há dependência para instalar.
+3. Rode `node --test testes/*.test.mjs exemplo/*.test.mjs`. Não há dependência para instalar.
 4. Conte na PR qual erro real a mudança resolve.
 
 O texto precisa ser seu, em português simples. Skill copiada de outro projeto não entra, mesmo com licença livre.
